@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="description" content="Acesse sua conta MAVERICK GEAR — Login seguro para sua loja de roupas rock.">
+    <meta name="theme-color" content="#c80018">
+    <title>Login — MAVERICK GEAR</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@400;700&display=swap');
+
+        :root {
+            --crimson: #c80018;
+            --darker: #030303;
+            --card-bg: #0d0d0d;
+            --card-brd: #1a1a1a;
+            --text: #ffffff;
+            --muted: #888894;
+            --dim: #3e3e48;
+            --success: #00c853;
+            --font-d: 'Anton', sans-serif;
+            --font-b: 'Barlow Condensed', sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: crosshair; }
+        body {
+            background: var(--darker);
+            color: var(--text);
+            font-family: var(--font-b);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* LADO ESQUERDO: ANIMAÇÃO (60%) */
+        .visual-side {
+            width: 60%;
+            position: relative;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        #canvas-particles {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .visual-overlay {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .brand-logo {
+            font-family: var(--font-d);
+            font-size: clamp(5rem, 10vw, 9rem);
+            letter-spacing: 20px;
+            color: transparent;
+            -webkit-text-stroke: 1px rgba(255,255,255,0.8);
+            filter: drop-shadow(0 0 15px rgba(200, 0, 24, 0.5));
+            animation: glowPulse 4s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { filter: drop-shadow(0 0 5px var(--crimson)); opacity: 0.8; }
+            50% { filter: drop-shadow(0 0 30px var(--crimson)); opacity: 1; -webkit-text-stroke: 1px #fff; }
+        }
+
+        .cadastro-footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .cadastro-footer a {
+            color: var(--muted);
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .cadastro-footer a span {
+            color: var(--crimson);
+            font-weight: 700;
+        }
+
+        .cadastro-footer a:hover {
+            color: var(--text);
+        }
+        /* LADO DIREITO: FORM (40%) */
+        .login-side {
+            width: 40%;
+            background: var(--card-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 60px;
+            border-left: 1px solid #1a1a1a;
+            position: relative;
+            z-index: 20;
+        }
+
+        .login-container { width: 100%; max-width: 360px; }
+
+        .login-header h2 {
+            font-family: var(--font-d);
+            font-size: 3rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            line-height: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .login-header p {
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-size: 0.8rem;
+            margin-bottom: 40px;
+        }
+
+        /* ── ALERTAS DJANGO ── */
+        .django-messages {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            font-family: var(--font-b);
+            font-weight: 700;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border-left: 3px solid;
+            clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+            animation: alertSlide 0.3s ease;
+        }
+
+        @keyframes alertSlide {
+            from { opacity: 0; transform: translateX(10px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        .alert-error   { background: rgba(200,0,24,.12); border-color: var(--crimson); color: #ff6b6b; }
+        .alert-success { background: rgba(0,200,83,.08); border-color: var(--success);  color: var(--success); }
+
+        /* ── FORM GROUP ── */
+        .form-group { margin-bottom: 0; position: relative; }
+
+        .form-group label {
+            display: block;
+            color: var(--crimson);
+            font-weight: 700;
+            letter-spacing: 2px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            transition: color 0.3s;
+        }
+
+        .form-group.valid   label { color: var(--success); }
+        .form-group.invalid label { color: #ff4444; }
+
+        .input-wrap { position: relative; }
+
+        .form-group input {
+            width: 100%;
+            background: #000;
+            border: 1px solid #222;
+            padding: 18px 44px 18px 18px;
+            color: #fff;
+            font-family: var(--font-b);
+            font-size: 1rem;
+            transition: 0.3s;
+            clip-path: polygon(0 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--crimson);
+            box-shadow: 0 0 20px rgba(200, 0, 24, 0.15);
+        }
+
+        .form-group.valid   input { border-color: var(--success); box-shadow: 0 0 12px rgba(0,200,83,.1); }
+        .form-group.invalid input { border-color: #ff4444;        box-shadow: 0 0 12px rgba(255,68,68,.1); }
+
+        .status-icon {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.25s;
+            pointer-events: none;
+        }
+        .form-group.valid   .status-icon { opacity: 1; color: var(--success); }
+        .form-group.invalid .status-icon { opacity: 1; color: #ff4444; }
+
+        .field-feedback {
+            min-height: 28px;
+            padding-top: 7px;
+            padding-bottom: 7px;
+            margin-bottom: 8px;
+        }
+
+        .field-error {
+            font-size: 0.68rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #ff4444;
+            line-height: 1.45;
+            display: none;
+        }
+        .form-group.invalid .field-error { display: block; }
+
+        /* validation hint: shows on valid email that account exists */
+        .field-hint {
+            font-size: 0.68rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--success);
+            line-height: 1.45;
+            display: none;
+        }
+        .form-group.valid .field-hint { display: block; }
+
+        /* spinner */
+        .checking-spinner {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(200,0,24,0.2);
+            border-top-color: var(--crimson);
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            display: none;
+        }
+        @keyframes spin { to { transform: translateY(-50%) rotate(360deg); } }
+
+        .btn-login {
+            width: 100%;
+            padding: 20px;
+            background: var(--crimson);
+            color: #fff;
+            border: none;
+            font-family: var(--font-b);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            cursor: pointer;
+            transition: 0.4s;
+            clip-path: polygon(15px 0, 100% 0, calc(100% - 15px) 100%, 0 100%);
+            margin-top: 6px;
+        }
+
+        .btn-login:hover {
+            background: #fff;
+            color: var(--crimson);
+            transform: translateY(-3px);
+        }
+
+        /* ══ RESPONSIVE STYLES ══ */
+        @media (max-width: 1024px) {
+            .visual-side { display: none; }
+            .login-side { width: 100%; }
+        }
+        @media (max-width: 768px) {
+            .login-side { 
+                padding: clamp(24px, 6vw, 48px) clamp(16px, 5vw, 32px);
+                padding-top: calc(clamp(24px, 6vw, 48px) + env(safe-area-inset-top, 0px));
+                padding-bottom: calc(clamp(24px, 6vw, 48px) + env(safe-area-inset-bottom, 0px));
+            }
+            .login-container { 
+                max-width: 100%;
+                width: 100%;
+            }
+            .login-header h2 { 
+                font-size: clamp(2rem, 8vw, 3rem);
+                letter-spacing: 1px;
+            }
+            .login-header p {
+                font-size: 0.7rem;
+                letter-spacing: 2px;
+            }
+            .btn-login { 
+                padding: 18px; 
+                font-size: 0.75rem;
+                min-height: 48px;
+            }
+            .form-group input { 
+                padding: 16px 44px 16px 16px; 
+                font-size: 16px; /* Prevents zoom on iOS */
+                min-height: 48px;
+            }
+            .form-group label {
+                font-size: 0.65rem;
+            }
+            .cadastro-footer {
+                margin-top: 24px;
+            }
+            .cadastro-footer a {
+                font-size: 0.7rem;
+                display: inline-block;
+                padding: 8px;
+            }
+        }
+        @media (max-width: 359px) {
+            .login-side { 
+                padding: 20px 16px;
+            }
+            .login-header h2 { 
+                font-size: 1.75rem;
+            }
+            .btn-login { 
+                padding: 16px; 
+                font-size: 0.65rem;
+                letter-spacing: 2px;
+            }
+            .form-group input { 
+                padding: 14px 40px 14px 14px; 
+            }
+        }
+        /* Prevent iOS zoom on input focus */
+        @supports (-webkit-touch-callout: none) {
+            .form-group input {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <section class="visual-side">
+        <canvas id="canvas-particles"></canvas>
+        <div class="visual-overlay">
+            <h1 class="brand-logo">MAVERICK</h1>
+        </div>
+    </section>
+
+    <section class="login-side">
+        <div class="login-container">
+            <div class="login-header">
+                <h2>LOG IN</h2>
+                <p>// ACESSO RESTRITO //</p>
+            </div>
+
+            {% if messages %}
+            <div class="django-messages">
+                {% for msg in messages %}
+                    <div class="alert alert-{{ msg.tags }}">{{ msg }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="POST" id="loginForm" novalidate>
+                {% csrf_token %}
+
+                <div class="form-group" id="group-username">
+                    <label>Nome Completo ou Email</label>
+                    <div class="input-wrap">
+                        <input type="text" name="username" id="username" placeholder="USUÁRIO OU EMAIL" required autocomplete="username">
+                        <span class="status-icon" id="icon-username"></span>
+                        <div class="checking-spinner" id="spinner-username"></div>
+                    </div>
+                    <div class="field-feedback">
+                        <div class="field-error"  id="error-username"></div>
+                        <div class="field-hint"   id="hint-username"></div>
+                    </div>
+                </div>
+
+                <div class="form-group" id="group-password">
+                    <label>Senha</label>
+                    <div class="input-wrap">
+                        <input type="password" name="password" id="password" placeholder="••••••••" required autocomplete="current-password">
+                        <span class="status-icon" id="icon-password"></span>
+                    </div>
+                    <div class="field-feedback">
+                        <div class="field-error" id="error-password"></div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-login">AUTENTICAR</button>
+            </form>
+            <div class="cadastro-footer" style="margin-top:16px;">
+                <a href="{% url 'esqueci_senha' %}" style="color:var(--muted);font-size:0.72rem;letter-spacing:2px;text-transform:uppercase;text-decoration:none;transition:color .3s;" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--muted)'">ESQUECEU A SENHA?</a>
+            </div>
+            <div class="cadastro-footer">
+                <a href="{% url 'cadastro' %}">NÃO TEM UMA CONTA? <span>FAÇA CADASTRO</span></a>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        /* ── HELPERS ── */
+        function getCookie(name) { let cv=null; if(document.cookie&&document.cookie!==''){document.cookie.split(';').forEach(c=>{c=c.trim();if(c.startsWith(name+'='))cv=decodeURIComponent(c.slice(name.length+1));}); } return cv; }
+
+        const fields = {
+            username: { el: document.getElementById('username'), group: document.getElementById('group-username'), icon: document.getElementById('icon-username'), err: document.getElementById('error-username'), hint: document.getElementById('hint-username'), spinner: document.getElementById('spinner-username') },
+            password: { el: document.getElementById('password'), group: document.getElementById('group-password'), icon: document.getElementById('icon-password'), err: document.getElementById('error-password') },
+        };
+
+        function setValid(k,hint='')   { const f=fields[k]; f.group.className='form-group valid';   f.icon.style.display=''; f.icon.textContent='✓'; f.err.textContent=''; if(f.hint)f.hint.textContent=hint; if(f.spinner)f.spinner.style.display='none'; }
+        function setInvalid(k,msg)     { const f=fields[k]; f.group.className='form-group invalid'; f.icon.style.display=''; f.icon.textContent='✕'; f.err.textContent=msg; if(f.hint)f.hint.textContent=''; if(f.spinner)f.spinner.style.display='none'; }
+        function setNeutral(k)         { const f=fields[k]; f.group.className='form-group';          f.icon.textContent=''; f.err.textContent=''; if(f.hint)f.hint.textContent=''; if(f.spinner)f.spinner.style.display='none'; }
+        function setChecking(k)        { const f=fields[k]; f.group.className='form-group';          f.icon.textContent=''; f.err.textContent=''; if(f.spinner){f.spinner.style.display='block';} }
+
+        /* ── CHECK IF USER/EMAIL EXISTS (for login hint) ── */
+        let usernameTimer = null;
+        async function checkUserExists(value) {
+            try {
+                const resp = await fetch('/api/check-user/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+                    body: JSON.stringify({ identifier: value }),
+                });
+                if (!resp.ok) return null;
+                const data = await resp.json();
+                return data.exists;
+            } catch { return null; }
+        }
+
+        function validateUsername() {
+            const val = fields.username.el.value.trim();
+            if (!val) { setNeutral('username'); return; }
+            if (val.length < 3) { setInvalid('username', 'Mínimo 3 caracteres'); return; }
+
+            clearTimeout(usernameTimer);
+            setChecking('username');
+            usernameTimer = setTimeout(async () => {
+                const exists = await checkUserExists(val);
+                if (exists === null) { setNeutral('username'); return; }
+                if (exists) {
+                    setValid('username', 'Conta encontrada');
+                } else {
+                    setInvalid('username', 'Usuário ou email não encontrado');
+                }
+            }, 550);
+        }
+
+        function validatePassword() {
+            const val = fields.password.el.value;
+            if (!val) { setNeutral('password'); return; }
+            setValid('password');
+        }
+
+        fields.username.el.addEventListener('input', validateUsername);
+        fields.username.el.addEventListener('blur',  validateUsername);
+        fields.password.el.addEventListener('input', validatePassword);
+        fields.password.el.addEventListener('blur',  validatePassword);
+
+        /* ── PARTICLES ── */
+        const canvas = document.getElementById('canvas-particles');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resize() { canvas.width = window.innerWidth * 0.6; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resize); resize();
+
+        class Particle {
+            constructor() { this.x=Math.random()*canvas.width; this.y=Math.random()*canvas.height; this.vx=(Math.random()-0.5)*0.5; this.vy=(Math.random()-0.5)*0.5; this.radius=Math.random()*2; }
+            update() { this.x+=this.vx; this.y+=this.vy; if(this.x<0||this.x>canvas.width)this.vx*=-1; if(this.y<0||this.y>canvas.height)this.vy*=-1; }
+            draw() { ctx.beginPath(); ctx.arc(this.x,this.y,this.radius,0,Math.PI*2); ctx.fillStyle='rgba(200,0,24,0.8)'; ctx.fill(); }
+        }
+
+        function init() { particles=[]; for(let i=0;i<100;i++)particles.push(new Particle()); }
+
+        function animate() {
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            for(let i=0;i<particles.length;i++){
+                for(let j=i;j<particles.length;j++){
+                    let dx=particles[i].x-particles[j].x, dy=particles[i].y-particles[j].y, dist=Math.sqrt(dx*dx+dy*dy);
+                    if(dist<150){ ctx.strokeStyle=`rgba(200,0,24,${1-dist/150})`; ctx.lineWidth=0.5; ctx.beginPath(); ctx.moveTo(particles[i].x,particles[i].y); ctx.lineTo(particles[j].x,particles[j].y); ctx.stroke(); }
+                }
+                particles[i].update(); particles[i].draw();
+            }
+            requestAnimationFrame(animate);
+        }
+        init(); animate();
+    </script>
+</body>
+</html>

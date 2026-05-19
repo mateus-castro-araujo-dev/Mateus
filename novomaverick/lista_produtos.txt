@@ -1,0 +1,17 @@
+# ============================================================
+#  MAVERICK GEAR — Lista de IDs / URLs da Shein para importar
+#  Um ID ou URL por linha. Linhas com # são ignoradas.
+# ============================================================
+
+# ── Cole aqui os IDs dos produtos que quer importar ──────────
+
+# Exemplos de formato aceito:
+# 9603936
+# https://br.shein.com/produto-p-9603936.html
+# https://br.shein.com/p-9603936.html?goods_id=9603936
+
+# Seus produtos:
+67686960 
+68725874 
+54282705 
+413749337

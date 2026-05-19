@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAVERICK — ALTERAR SENHA</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@400;700&display=swap');
+
+        :root {
+            --crimson: #c80018;
+            --darker: #030303;
+            --dark: #080808;
+            --card-bg: #0d0d0d;
+            --card-brd: #1a1a1a;
+            --text: #ffffff;
+            --muted: #888894;
+            --dim: #3e3e48;
+            --success: #00c853;
+            --font-d: 'Anton', sans-serif;
+            --font-b: 'Barlow Condensed', sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: crosshair; }
+
+        body {
+            background: var(--darker);
+            color: var(--text);
+            font-family: var(--font-b);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* ── LADO ESQUERDO: ANIMAÇÃO (60%) ── */
+        .visual-side {
+            width: 60%;
+            position: relative;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        #canvas-particles {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .visual-overlay {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .brand-logo {
+            font-family: var(--font-d);
+            font-size: clamp(5rem, 10vw, 9rem);
+            letter-spacing: 20px;
+            color: transparent;
+            -webkit-text-stroke: 1px rgba(255,255,255,0.8);
+            filter: drop-shadow(0 0 15px rgba(200, 0, 24, 0.5));
+            animation: glowPulse 4s ease-in-out infinite;
+        }
+
+        /* Lock icon illustration */
+        .lock-illustration {
+            animation: lockFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes lockFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { filter: drop-shadow(0 0 5px var(--crimson)); opacity: 0.8; }
+            50% { filter: drop-shadow(0 0 30px var(--crimson)); opacity: 1; -webkit-text-stroke: 1px #fff; }
+        }
+
+        /* ── LADO DIREITO: FORM (40%) ── */
+        .login-side {
+            width: 40%;
+            background: var(--card-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            border-left: 1px solid var(--card-brd);
+            position: relative;
+            z-index: 20;
+            overflow-y: auto;
+        }
+
+        .login-container { width: 100%; max-width: 360px; padding: 20px 0; }
+
+        /* Back link */
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--dim);
+            text-decoration: none;
+            font-family: var(--font-b);
+            font-weight: 700;
+            font-size: 10px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 32px;
+            transition: color 0.25s;
+        }
+        .back-link:hover { color: var(--crimson); }
+        .back-link svg { transition: transform 0.25s; }
+        .back-link:hover svg { transform: translateX(-3px); }
+
+        .login-header h2 {
+            font-family: var(--font-d);
+            font-size: 2.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            line-height: 0.9;
+            margin-bottom: 10px;
+            color: var(--text);
+        }
+
+        .login-header p {
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-size: 0.8rem;
+            margin-bottom: 30px;
+        }
+
+        /* ── ALERTAS ── */
+        .django-messages {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            font-family: var(--font-b);
+            font-weight: 700;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border-left: 3px solid;
+            clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+            animation: alertSlide 0.3s ease;
+        }
+
+        @keyframes alertSlide {
+            from { opacity: 0; transform: translateX(10px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        .alert-error   { background: rgba(200,0,24,.12); border-color: var(--crimson); color: #ff6b6b; }
+        .alert-success { background: rgba(0,200,83,.08); border-color: var(--success); color: var(--success); }
+
+        /* ── FIELDS ── */
+        .fields-stack { display: flex; flex-direction: column; gap: 4px; }
+
+        .form-group { position: relative; }
+
+        .form-group label {
+            display: block;
+            color: var(--crimson);
+            font-weight: 700;
+            letter-spacing: 2px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            transition: color 0.3s;
+        }
+
+        .form-group.valid   label { color: var(--success); }
+        .form-group.invalid label { color: #ff4444; }
+
+        .input-wrap { position: relative; }
+
+        .form-group input {
+            width: 100%;
+            background: #000;
+            border: 1px solid #222;
+            padding: 12px 44px 12px 15px;
+            color: #fff;
+            font-family: var(--font-b);
+            font-size: 0.95rem;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--crimson);
+            box-shadow: 0 0 20px rgba(200, 0, 24, 0.15);
+        }
+
+        .form-group.valid   input { border-color: var(--success); box-shadow: 0 0 12px rgba(0,200,83,.1); }
+        .form-group.invalid input { border-color: #ff4444;       box-shadow: 0 0 12px rgba(255,68,68,.1); }
+
+        .status-icon {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.25s;
+            pointer-events: none;
+        }
+        .form-group.valid   .status-icon { opacity: 1; color: var(--success); }
+        .form-group.invalid .status-icon { opacity: 1; color: #ff4444; }
+
+        .field-feedback {
+            min-height: 25px;
+            padding-top: 6px;
+            padding-bottom: 6px;
+        }
+
+        .field-error {
+            font-size: 0.68rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #ff4444;
+            line-height: 1.45;
+            display: none;
+        }
+        .form-group.invalid .field-error { display: block; }
+
+        /* strength bar */
+        .password-strength { display: none; }
+        .form-group.valid .password-strength,
+        .form-group.invalid .password-strength { display: block; }
+
+        .strength-bar { height: 3px; background: #1a1a1a; border-radius: 2px; overflow: hidden; margin-bottom: 5px; }
+        .strength-fill { height: 100%; width: 0%; border-radius: 2px; transition: width 0.4s, background 0.4s; }
+        .strength-label { font-size: 0.65rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+
+        /* ── SUBMIT ── */
+        .btn-login {
+            width: 100%;
+            padding: 18px;
+            background: var(--crimson);
+            color: #fff;
+            border: none;
+            font-family: var(--font-b);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            cursor: pointer;
+            transition: all 0.4s;
+            margin-top: 8px;
+            clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+        }
+
+        .btn-login:hover:not(:disabled) {
+            background: #fff;
+            color: var(--crimson);
+            transform: translateY(-3px);
+        }
+
+        .btn-login:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+        /* requirements checklist */
+        .req-list {
+            margin-top: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .req-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.68rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--dim);
+            transition: color 0.25s;
+        }
+        .req-item.met { color: var(--success); }
+        .req-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--dim);
+            flex-shrink: 0;
+            transition: background 0.25s;
+        }
+        .req-item.met .req-dot { background: var(--success); }
+
+        .login-side::-webkit-scrollbar { width: 3px; }
+        .login-side::-webkit-scrollbar-track { background: var(--darker); }
+        .login-side::-webkit-scrollbar-thumb { background: var(--crimson); }
+
+        @media (max-width: 1024px) {
+            .visual-side { display: none; }
+            .login-side { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<section class="visual-side">
+    <canvas id="canvas-particles"></canvas>
+    <div class="visual-overlay">
+        <h1 class="brand-logo">MAVERICK</h1>
+        <!-- Lock SVG illustration -->
+        <svg class="lock-illustration" width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="14" y="36" width="52" height="36" rx="4" stroke="#c80018" stroke-width="2.5" fill="rgba(200,0,24,0.06)"/>
+            <path d="M26 36V26C26 17.163 32.163 11 41 11C49.837 11 56 17.163 56 26V36" stroke="#c80018" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="40" cy="54" r="5" fill="#c80018"/>
+            <line x1="40" y1="59" x2="40" y2="66" stroke="#c80018" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- key holes decorative -->
+            <line x1="20" y1="44" x2="20" y2="48" stroke="rgba(200,0,24,0.3)" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="60" y1="44" x2="60" y2="48" stroke="rgba(200,0,24,0.3)" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+    </div>
+</section>
+
+<section class="login-side">
+    <div class="login-container">
+
+        <a href="javascript:history.back()" class="back-link">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15,18 9,12 15,6"/>
+            </svg>
+            Voltar
+        </a>
+
+        <div class="login-header">
+            <h2>NOVA<br>SENHA</h2>
+            <p>// ATUALIZAR CREDENCIAIS //</p>
+        </div>
+
+        {% if messages %}
+        <div class="django-messages">
+            {% for msg in messages %}
+                <div class="alert alert-{{ msg.tags }}">{{ msg }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="POST" id="alterarForm" novalidate>
+            {% csrf_token %}
+
+            <div class="fields-stack">
+
+                <div class="form-group" id="group-atual">
+                    <label for="senha_atual">Senha Atual</label>
+                    <div class="input-wrap">
+                        <input type="password" id="senha_atual" name="senha_atual" placeholder="SUA SENHA ATUAL" required>
+                        <span class="status-icon" id="icon-atual"></span>
+                    </div>
+                    <div class="field-feedback">
+                        <div class="field-error" id="error-atual"></div>
+                    </div>
+                </div>
+
+                <div class="form-group" id="group-nova">
+                    <label for="nova_senha">Nova Senha</label>
+                    <div class="input-wrap">
+                        <input type="password" id="nova_senha" name="nova_senha" placeholder="MÍNIMO 8 CARACTERES" required>
+                        <span class="status-icon" id="icon-nova"></span>
+                    </div>
+                    <div class="field-feedback">
+                        <div class="field-error" id="error-nova"></div>
+                        <div class="password-strength" id="strengthBox">
+                            <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+                            <div class="strength-label" id="strengthLabel"></div>
+                        </div>
+                        <div class="req-list" id="reqList">
+                            <div class="req-item" id="req-len"><div class="req-dot"></div>Mínimo 8 caracteres</div>
+                            <div class="req-item" id="req-upper"><div class="req-dot"></div>Uma letra maiúscula</div>
+                            <div class="req-item" id="req-num"><div class="req-dot"></div>Um número</div>
+                            <div class="req-item" id="req-special"><div class="req-dot"></div>Um caractere especial</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group" id="group-confirmar">
+                    <label for="confirmar_senha">Confirmar Nova Senha</label>
+                    <div class="input-wrap">
+                        <input type="password" id="confirmar_senha" name="confirmar_senha" placeholder="REPITA A NOVA SENHA" required>
+                        <span class="status-icon" id="icon-confirmar"></span>
+                    </div>
+                    <div class="field-feedback">
+                        <div class="field-error" id="error-confirmar"></div>
+                    </div>
+                </div>
+
+            </div>
+
+            <button type="submit" class="btn-login" id="btnSubmit" disabled>SALVAR NOVA SENHA</button>
+        </form>
+
+    </div>
+</section>
+
+<script>
+/* ── FIELD HELPERS ── */
+const fields = {
+    atual:      { el: document.getElementById('senha_atual'),     group: document.getElementById('group-atual'),     icon: document.getElementById('icon-atual'),     err: document.getElementById('error-atual') },
+    nova:       { el: document.getElementById('nova_senha'),      group: document.getElementById('group-nova'),      icon: document.getElementById('icon-nova'),      err: document.getElementById('error-nova') },
+    confirmar:  { el: document.getElementById('confirmar_senha'), group: document.getElementById('group-confirmar'), icon: document.getElementById('icon-confirmar'), err: document.getElementById('error-confirmar') },
+};
+const btnSubmit   = document.getElementById('btnSubmit');
+const strengthBox = document.getElementById('strengthBox');
+const strengthFill = document.getElementById('strengthFill');
+const strengthLabel = document.getElementById('strengthLabel');
+
+function setValid(k)   { fields[k].group.className='form-group valid';   fields[k].icon.textContent='✓'; fields[k].err.textContent=''; }
+function setInvalid(k,m){ fields[k].group.className='form-group invalid'; fields[k].icon.textContent='✕'; fields[k].err.textContent=m; }
+function setNeutral(k) { fields[k].group.className='form-group';          fields[k].icon.textContent=''; fields[k].err.textContent=''; }
+
+function calcStrength(pwd) {
+    let s=0;
+    if(pwd.length>=8)           s++;
+    if(pwd.length>=12)          s++;
+    if(/[A-Z]/.test(pwd))       s++;
+    if(/[0-9]/.test(pwd))       s++;
+    if(/[^A-Za-z0-9]/.test(pwd))s++;
+    return s;
+}
+
+function updateReqs(pwd) {
+    const checks = {
+        'req-len':     pwd.length>=8,
+        'req-upper':   /[A-Z]/.test(pwd),
+        'req-num':     /[0-9]/.test(pwd),
+        'req-special': /[^A-Za-z0-9]/.test(pwd),
+    };
+    for(const [id, met] of Object.entries(checks)){
+        document.getElementById(id).classList.toggle('met', met);
+    }
+}
+
+function validateAtual() {
+    const val = fields.atual.el.value;
+    if(!val) { setNeutral('atual'); return false; }
+    setValid('atual');
+    return true;
+}
+
+function validateNova() {
+    const val = fields.nova.el.value;
+    if(!val) { setNeutral('nova'); strengthBox.style.display='none'; updateReqs(''); if(fields.confirmar.el.value) validateConfirmar(); return false; }
+    strengthBox.style.display='block';
+    const score = calcStrength(val);
+    const pct   = (score/5)*100;
+    const cores  = ['#e53935','#f4511e','#ffa000','#7cb342','#00c853'];
+    const labels = ['MUITO FRACA','FRACA','MÉDIA','BOA','FORTE'];
+    strengthFill.style.width      = pct+'%';
+    strengthFill.style.background = cores[score-1]||'#333';
+    strengthLabel.textContent     = labels[score-1]||'';
+    updateReqs(val);
+    if(val.length<8) { setInvalid('nova','Muito curta — use pelo menos 8 caracteres'); if(fields.confirmar.el.value) validateConfirmar(); return false; }
+    setValid('nova');
+    if(fields.confirmar.el.value) validateConfirmar();
+    return true;
+}
+
+function validateConfirmar() {
+    const val  = fields.confirmar.el.value;
+    const pwd1 = fields.nova.el.value;
+    if(!val)        { setNeutral('confirmar'); return false; }
+    if(val !== pwd1){ setInvalid('confirmar','As senhas não coincidem'); return false; }
+    setValid('confirmar');
+    return true;
+}
+
+fields.atual.el.addEventListener('input', validateAtual);
+fields.atual.el.addEventListener('blur',  validateAtual);
+fields.nova.el.addEventListener('input', validateNova);
+fields.nova.el.addEventListener('blur',  validateNova);
+fields.confirmar.el.addEventListener('input', validateConfirmar);
+fields.confirmar.el.addEventListener('blur',  validateConfirmar);
+
+document.getElementById('alterarForm').addEventListener('input', () => {
+    const ok = validateAtual() && validateNova() && validateConfirmar();
+    btnSubmit.disabled = !ok;
+});
+
+document.getElementById('alterarForm').addEventListener('submit', e => {
+    const ok = validateAtual() && validateNova() && validateConfirmar();
+    if(!ok) {
+        e.preventDefault();
+        for(const key of ['atual','nova','confirmar']){
+            if(fields[key].group.classList.contains('invalid')){ fields[key].el.focus(); break; }
+        }
+    }
+});
+
+/* ── PARTICLES ── */
+const canvas = document.getElementById('canvas-particles');
+const ctx    = canvas.getContext('2d');
+let particles = [];
+
+function resize() { canvas.width=window.innerWidth*0.6; canvas.height=window.innerHeight; }
+window.addEventListener('resize', resize); resize();
+
+class Particle {
+    constructor() { this.x=Math.random()*canvas.width; this.y=Math.random()*canvas.height; this.vx=(Math.random()-0.5)*0.5; this.vy=(Math.random()-0.5)*0.5; this.radius=Math.random()*2; }
+    update() { this.x+=this.vx; this.y+=this.vy; if(this.x<0||this.x>canvas.width) this.vx*=-1; if(this.y<0||this.y>canvas.height) this.vy*=-1; }
+    draw() { ctx.beginPath(); ctx.arc(this.x,this.y,this.radius,0,Math.PI*2); ctx.fillStyle='rgba(200,0,24,0.8)'; ctx.fill(); }
+}
+
+function init() { particles=[]; for(let i=0;i<100;i++) particles.push(new Particle()); }
+
+function animate() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    for(let i=0;i<particles.length;i++){
+        for(let j=i;j<particles.length;j++){
+            const dx=particles[i].x-particles[j].x, dy=particles[i].y-particles[j].y, dist=Math.sqrt(dx*dx+dy*dy);
+            if(dist<150){ ctx.strokeStyle=`rgba(200,0,24,${1-dist/150})`; ctx.lineWidth=0.5; ctx.beginPath(); ctx.moveTo(particles[i].x,particles[i].y); ctx.lineTo(particles[j].x,particles[j].y); ctx.stroke(); }
+        }
+        particles[i].update(); particles[i].draw();
+    }
+    requestAnimationFrame(animate);
+}
+init(); animate();
+</script>
+</body>
+</html>

@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Atelier ML — Maison</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <link rel="stylesheet" href="styles.css" />
+
+  <style>
+    /* Force the on-screen preview to look like the page-sized print canvas,
+       and scale it down to fit narrow viewports so the user can see the
+       whole layout. We compute the scale once via CSS min() and apply it
+       both as a transform on the page AND as the explicit size of its
+       wrapper — otherwise the unscaled 1280×720 box reserves its full
+       footprint and the user ends up scrolling. */
+    html, body { background: #ddd; height: 100%; }
+    body {
+      margin: 0;
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    .print-shell {
+      --scale: min(calc((100vw - 48px) / 1280), calc((100vh - 48px) / 720));
+      width:  calc(1280px * var(--scale));
+      height: calc(720px  * var(--scale));
+      position: relative;
+    }
+    .print-page {
+      width: 1280px;
+      height: 720px;
+      background: var(--bg, #efc1d1);
+      box-shadow: 0 12px 40px rgba(0,0,0,.18);
+      overflow: hidden;
+      position: absolute;
+      top: 0; left: 0;
+      transform: scale(var(--scale));
+      transform-origin: top left;
+    }
+    .print-page .stage { min-height: 100%; height: 100%; }
+
+    /* Hide chrome that has no business in a print version. */
+    .replay, .twk-panel { display: none !important; }
+
+    /* Floating print button — visible only on screen, hidden in print. */
+    .print-btn {
+      position: fixed;
+      right: 20px; top: 20px;
+      z-index: 1000;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 18px;
+      background: #fff;
+      color: #2a1820;
+      border: 1px solid rgba(0,0,0,.12);
+      border-radius: 999px;
+      font: 500 11px/1 'Jost', ui-sans-serif, system-ui, sans-serif;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0,0,0,.12);
+      transition: transform .15s;
+    }
+    .print-btn:hover { transform: translateY(-1px); }
+    .print-btn svg { width: 14px; height: 14px; }
+
+    /* Print rules */
+    @page {
+      size: 1280px 720px;
+      margin: 0;
+    }
+    @media print {
+      html, body {
+        background: var(--bg, #efc1d1) !important;
+        margin: 0; padding: 0;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        color-adjust: exact;
+      }
+      body { display: block; padding: 0; }
+      .print-shell {
+        display: block;
+        padding: 0;
+        width: 1280px !important;
+        height: 720px !important;
+        --scale: 1 !important;
+      }
+      .print-page {
+        width: 1280px;
+        height: 720px;
+        box-shadow: none;
+        position: static !important;
+        transform: none !important;
+        page-break-after: avoid;
+        break-inside: avoid;
+      }
+      /* Freeze all animations to their final, settled state so the print
+         render shows the logo, halo, and metallic shimmer fully composed
+         rather than mid-sweep. */
+      *, *::before, *::after {
+        animation-duration: 0s !important;
+        animation-delay: 0s !important;
+        animation-iteration-count: 1 !important;
+        animation-fill-mode: forwards !important;
+        animation-play-state: paused !important;
+        transition: none !important;
+      }
+      /* The luxe shimmer base layer drifts horizontally; pin it to a
+         pleasing mid-frame so the champagne shows clearly on the mark. */
+      .anim-shimmer .luxe-base {
+        background-position: 60% 0 !important;
+      }
+      /* Sheen pinned slightly past center so a soft highlight reads. */
+      .anim-shimmer .luxe-sheen {
+        transform: translateX(40%) !important;
+      }
+      /* Veil curtains: keep them OPEN in print so the mark is visible. */
+      .anim-veil .veil-l { transform: translateX(-110%) !important; }
+      .anim-veil .veil-r { transform: translateX( 110%) !important; }
+      /* Editorial mode: ensure mark is fully revealed. */
+      .anim-editorial .logo-mark { clip-path: inset(0 0 0 0) !important; }
+      .anim-editorial .frame::before,
+      .anim-editorial .frame::after { height: 100% !important; }
+      .anim-editorial .frame .ft,
+      .anim-editorial .frame .fb  { width: 100% !important; }
+      /* Stamp: leave logo at rest scale. */
+      .anim-stamp .logo-mark { transform: scale(1) !important; opacity: 1 !important; }
+      /* Couture: keep threads fully drawn. */
+      .anim-couture .threads path { stroke-dashoffset: 0 !important; }
+      .anim-couture .petals { display: none !important; }
+      /* Hide the perpetual dust particles — pointless in print. */
+      .anim-shimmer .dust { display: none !important; }
+      /* Halo & glow stay, pinned at their bright state. */
+      .anim-shimmer .halo,
+      .anim-shimmer .luxe-glow { opacity: 1 !important; }
+      /* Marquee text needs to sit, not scroll. */
+      .marquee-track { animation: none !important; transform: none !important; }
+      /* Hide the floating print trigger — it's only for the on-screen view. */
+      .print-btn { display: none !important; }
+      /* Hero entry-fade copy must be visible. */
+      .hero-eyebrow, .hero-foot, .hero-meta, .marquee {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      /* Hide the page-frame helper border. */
+      .print-page { background: var(--bg, #efc1d1) !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="print-shell">
+    <div class="print-page">
+      <div id="root"></div>
+    </div>
+  </div>
+
+  <button class="print-btn" type="button" onclick="window.print()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="6 9 6 2 18 2 18 9"></polyline>
+      <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+      <rect x="6" y="14" width="12" height="8"></rect>
+    </svg>
+    <span>Salvar PDF</span>
+  </button>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+  <script type="text/babel" src="tweaks-panel.jsx"></script>
+  <script type="text/babel" src="app.jsx"></script>
+
+  <script type="text/babel">
+    // Auto-trigger print only once per session, so reloading the file to
+    // review the design doesn't re-pop the dialog. The floating Salvar PDF
+    // button is always available for manual re-prints.
+    (async () => {
+      try {
+        if (sessionStorage.getItem('__atelier_printed') === '1') return;
+      } catch (e) {}
+
+      const waitFor = (sel) => new Promise(res => {
+        const t0 = Date.now();
+        (function poll(){
+          const el = document.querySelector(sel);
+          if (el || Date.now() - t0 > 6000) return res(el);
+          requestAnimationFrame(poll);
+        })();
+      });
+      await waitFor('.logo-mark');
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (e) {}
+      }
+      const img = document.querySelector('.logo-mark');
+      if (img && !img.complete) {
+        await new Promise(res => img.addEventListener('load', res, { once: true }));
+      }
+      await new Promise(res => setTimeout(res, 700));
+      try { sessionStorage.setItem('__atelier_printed', '1'); } catch (e) {}
+      window.print();
+    })();
+  </script>
+</body>
+</html>

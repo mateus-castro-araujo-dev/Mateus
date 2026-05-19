@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="description" content="Acompanhe seus pedidos MAVERICK GEAR — Status, rastreio e detalhes.">
+<meta name="theme-color" content="#c80018">
+<title>Meus Pedidos — MAVERICK GEAR</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,300;0,400;0,600;0,700;0,800;0,900;1,400&family=Teko:wght@400;500;600;700&display=swap');
+:root{--crimson:#c80018;--deep-red:#7a000e;--chrome:#b8b8c2;--silver:#d4d4de;--bone:#e8e2d6;--dark:#080808;--darker:#030303;--card-bg:#0d0d0d;--card-brd:#1a1a1a;--text:#ffffff;--muted:#888894;--dim:#3e3e48;--success:#00c853;--font-d:'Anton',sans-serif;--font-h:'Teko',sans-serif;--font-b:'Barlow Condensed',sans-serif}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{background:var(--darker);color:var(--text);font-family:var(--font-b);overflow-x:hidden}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--darker)}::-webkit-scrollbar-thumb{background:var(--crimson);border-radius:2px}
+
+/* NAVBAR */
+.navbar{position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:20px 52px;background:rgba(3,3,3,.92);backdrop-filter:blur(24px);border-bottom:1px solid rgba(200,0,24,.12)}
+.nav-brand{display:flex;align-items:center;gap:12px;cursor:pointer;text-decoration:none}
+.brand-logo{font-size:18px;filter:drop-shadow(0 0 6px var(--crimson));animation:logoPulse 3s ease-in-out infinite}
+@keyframes logoPulse{0%,100%{filter:drop-shadow(0 0 6px var(--crimson))}50%{filter:drop-shadow(0 0 20px var(--crimson)) brightness(1.4)}}
+.brand-name{font-family:var(--font-d);font-size:22px;letter-spacing:6px;color:var(--text)}
+.brand-name span{color:var(--crimson)}
+.nav-links{display:flex;align-items:center;gap:28px}
+.nav-link{color:var(--muted);font-family:var(--font-b);font-weight:700;font-size:10px;letter-spacing:3px;text-transform:uppercase;text-decoration:none;transition:color .25s}
+.nav-link:hover{color:var(--text)}
+.nav-link.active{color:var(--crimson)}
+
+/* PAGE */
+.page-wrapper{min-height:100vh;padding:110px 52px 80px;max-width:1080px;margin:0 auto}
+.page-header{margin-bottom:48px}
+.page-title{font-family:var(--font-d);font-size:clamp(48px,6vw,80px);line-height:.88;color:var(--text);margin-bottom:8px}
+.page-title span{color:var(--crimson)}
+.page-sub{font-family:var(--font-b);font-weight:400;font-size:16px;letter-spacing:2px;color:var(--muted)}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:80px 20px}
+.empty-icon{font-size:72px;margin-bottom:24px;opacity:.4}
+.empty-title{font-family:var(--font-d);font-size:32px;letter-spacing:3px;color:var(--muted);margin-bottom:16px}
+.empty-sub{font-family:var(--font-b);font-size:15px;color:var(--dim);margin-bottom:32px}
+.btn-shop{display:inline-block;padding:16px 36px;background:var(--crimson);color:#fff;font-family:var(--font-b);font-weight:700;font-size:11px;letter-spacing:4px;text-transform:uppercase;text-decoration:none;transition:all .3s}
+.btn-shop:hover{background:#a50014;box-shadow:0 0 28px rgba(200,0,24,.4);transform:translateY(-2px)}
+
+/* ORDER CARD */
+.order-card{background:var(--card-bg);border:1px solid var(--card-brd);margin-bottom:20px;overflow:hidden;transition:border-color .3s}
+.order-card:hover{border-color:rgba(200,0,24,.25)}
+.order-card-header{display:flex;align-items:center;justify-content:space-between;padding:20px 28px;border-bottom:1px solid var(--card-brd);cursor:pointer;user-select:none;gap:16px;flex-wrap:wrap}
+.order-meta{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.order-code{font-family:var(--font-d);font-size:20px;letter-spacing:4px;color:var(--text)}
+.order-date{font-family:var(--font-b);font-size:12px;color:var(--dim);letter-spacing:1px}
+.order-total{font-family:var(--font-d);font-size:22px;color:var(--text)}
+.order-total-label{font-family:var(--font-b);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);margin-bottom:2px}
+.order-right{display:flex;align-items:center;gap:16px}
+.status-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;font-family:var(--font-b);font-weight:700;font-size:10px;letter-spacing:2px;text-transform:uppercase;border:1px solid}
+.status-badge.pending  {color:#f5a623;border-color:rgba(245,166,35,.3);background:rgba(245,166,35,.06)}
+.status-badge.paid     {color:var(--success);border-color:rgba(0,200,83,.3);background:rgba(0,200,83,.06)}
+.status-badge.shipped  {color:#4db6ff;border-color:rgba(77,182,255,.3);background:rgba(77,182,255,.06)}
+.status-badge.delivered{color:var(--success);border-color:rgba(0,200,83,.4);background:rgba(0,200,83,.1)}
+.status-badge.cancelled{color:var(--crimson);border-color:rgba(200,0,24,.3);background:rgba(200,0,24,.06)}
+.toggle-arrow{font-size:12px;color:var(--dim);transition:transform .3s;flex-shrink:0}
+.order-card.open .toggle-arrow{transform:rotate(180deg)}
+
+/* ORDER BODY */
+.order-card-body{display:none;padding:24px 28px}
+.order-card.open .order-card-body{display:block;animation:revealBody .3s ease}
+@keyframes revealBody{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.order-body-grid{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:start}
+
+/* ITEMS LIST */
+.items-section-label{font-family:var(--font-b);font-weight:700;font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--crimson);margin-bottom:14px}
+.order-item-row{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--card-brd)}
+.order-item-row:last-child{border-bottom:none}
+.item-thumb-sm{width:48px;height:48px;background:#111;border:1px solid var(--card-brd);flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.item-thumb-sm img{width:100%;height:100%;object-fit:cover}
+.item-info-sm{flex:1;min-width:0}
+.item-name-sm{font-family:var(--font-h);font-weight:500;font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item-meta-sm{font-family:var(--font-b);font-size:11px;color:var(--dim);letter-spacing:1px}
+.item-price-sm{font-family:var(--font-d);font-size:16px;color:var(--muted);white-space:nowrap}
+
+/* TRACKING BOX */
+.tracking-box{background:rgba(77,182,255,.04);border:1px solid rgba(77,182,255,.2);padding:18px 20px;min-width:220px}
+.tracking-label{font-family:var(--font-b);font-weight:700;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+.tracking-code{font-family:var(--font-d);font-size:17px;letter-spacing:3px;color:#4db6ff;word-break:break-all;margin-bottom:10px}
+.btn-track{display:inline-block;padding:8px 16px;background:transparent;border:1px solid rgba(77,182,255,.4);color:#4db6ff;font-family:var(--font-b);font-weight:700;font-size:10px;letter-spacing:2px;text-transform:uppercase;text-decoration:none;transition:all .3s}
+.btn-track:hover{background:rgba(77,182,255,.1)}
+.btn-copy-code{background:none;border:none;color:var(--dim);cursor:pointer;font-size:13px;padding:0 4px;transition:color .2s;vertical-align:middle}
+.btn-copy-code:hover{color:#4db6ff}
+.tracking-pending{font-family:var(--font-b);font-size:12px;color:var(--dim);line-height:1.6}
+
+/* ORDER SUMMARY LINES */
+.order-summary-lines{margin-top:16px;padding-top:16px;border-top:1px solid var(--card-brd);display:flex;flex-direction:column;gap:6px}
+.order-summary-line{display:flex;justify-content:space-between;font-family:var(--font-b);font-size:13px}
+.order-summary-line .sl{color:var(--dim)}
+.order-summary-line .sv{color:var(--muted)}
+.order-summary-line.total-line .sl,.order-summary-line.total-line .sv{font-size:15px;font-weight:700;color:var(--text)}
+
+/* PROGRESS BAR */
+.status-progress{display:flex;align-items:center;margin:20px 0 0;gap:0}
+.sp-step{display:flex;flex-direction:column;align-items:center;flex:1;position:relative}
+.sp-dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--dim);background:var(--darker);z-index:1;display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;transition:all .3s}
+.sp-step.done .sp-dot{border-color:var(--success);background:rgba(0,200,83,.15);color:var(--success)}
+.sp-step.active .sp-dot{border-color:var(--crimson);background:rgba(200,0,24,.2);color:var(--crimson)}
+.sp-step.shipped-step .sp-dot{border-color:#4db6ff;background:rgba(77,182,255,.1);color:#4db6ff}
+.sp-label{font-family:var(--font-b);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin-top:6px;text-align:center}
+.sp-step.done .sp-label{color:var(--success)}
+.sp-step.active .sp-label{color:var(--crimson)}
+.sp-step.shipped-step .sp-label{color:#4db6ff}
+.sp-line{flex:1;height:1px;background:var(--card-brd);margin-top:-10px}
+.sp-line.done{background:var(--success)}
+
+@media(max-width:768px){
+  .navbar{
+    padding:15px 20px;
+    padding-top:calc(15px + env(safe-area-inset-top, 0px));
+  }
+  .page-wrapper{
+    padding:calc(90px + env(safe-area-inset-top, 0px)) 16px calc(60px + env(safe-area-inset-bottom, 0px));
+  }
+  .page-title{
+    font-size:clamp(2.5rem, 10vw, 4rem);
+  }
+  .order-card{
+    margin:0;
+    border-radius:8px;
+  }
+  .order-card-header{
+    flex-direction:column;
+    align-items:flex-start;
+    gap:12px;
+    padding:16px;
+  }
+  .order-meta{
+    flex-direction:column;
+    align-items:flex-start;
+    gap:4px;
+  }
+  .order-code{
+    font-size:16px;
+    letter-spacing:2px;
+  }
+  .order-right{
+    width:100%;
+    justify-content:space-between;
+  }
+  .order-total{
+    font-size:18px;
+  }
+  .order-body-grid{
+    grid-template-columns:1fr;
+    gap:16px;
+  }
+  .order-card-body{
+    padding:16px;
+  }
+  .nav-links{
+    display:none;
+  }
+  .tracking-box{
+    padding:14px;
+    border-radius:6px;
+  }
+  .tracking-code{
+    font-size:14px;
+    letter-spacing:2px;
+  }
+  .btn-track{
+    min-height:44px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .status-badge{
+    font-size:9px;
+    padding:5px 10px;
+  }
+  .status-progress{
+    overflow-x:auto;
+    padding-bottom:8px;
+    -webkit-overflow-scrolling:touch;
+  }
+  .sp-dot{
+    width:24px;
+    height:24px;
+    min-width:24px;
+  }
+  .sp-label{
+    font-size:8px;
+  }
+  .sp-line{
+    min-width:20px;
+  }
+  .btn-shop{
+    min-height:48px;
+    padding:14px 28px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+  }
+}
+@media(max-width:359px){
+  .page-wrapper{
+    padding:calc(80px + env(safe-area-inset-top, 0px)) 12px calc(40px + env(safe-area-inset-bottom, 0px));
+  }
+  .page-title{
+    font-size:clamp(2rem, 12vw, 3rem);
+  }
+  .order-code{
+    font-size:14px;
+  }
+  .order-total{
+    font-size:16px;
+  }
+}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="/{{ username }}/" class="nav-brand">
+    <span class="brand-logo">✦</span>
+    <span class="brand-name">MAVERICK<span>.</span></span>
+  </a>
+  <div class="nav-links">
+    <a href="/{{ username }}/" class="nav-link">← Voltar à loja</a>
+    <a href="/{{ username }}/catalogo/" class="nav-link">Catálogo</a>
+    <a href="/{{ username }}/alterar-senha/" class="nav-link">Alterar senha</a>
+    <a href="/logout/" class="nav-link">Sair</a>
+  </div>
+</nav>
+
+<div class="page-wrapper">
+  <div class="page-header">
+    <h1 class="page-title">MEUS<br><span>PEDIDOS</span></h1>
+    <p class="page-sub">Acompanhe o status e rastreie suas compras</p>
+  </div>
+
+  {% if sem_pedidos or not orders %}
+  <div class="empty-state">
+    <div class="empty-icon">📦</div>
+    <div class="empty-title">NENHUM PEDIDO AINDA</div>
+    <p class="empty-sub">Quando você fizer seu primeiro pedido, ele aparecerá aqui.</p>
+    <a href="/{{ username }}/catalogo/" class="btn-shop">EXPLORAR CATÁLOGO →</a>
+  </div>
+
+  {% else %}
+  {% for order in orders %}
+  <div class="order-card" id="order-{{ order.order_code }}">
+    <div class="order-card-header" onclick="toggleOrder('{{ order.order_code }}')">
+      <div class="order-meta">
+        <span class="order-code">{{ order.order_code }}</span>
+        <span class="order-date">{{ order.created_at|date:"d/m/Y \à\s H:i" }}</span>
+      </div>
+      <div class="order-right">
+        <div>
+          <div class="order-total-label">Total</div>
+          <div class="order-total">R$ {{ order.total }}</div>
+        </div>
+        <span class="status-badge {{ order.status }}">
+          {% if order.status == 'pending' %}⏳ Aguardando Pgto
+          {% elif order.status == 'paid' %}✅ Pago
+          {% elif order.status == 'shipped' %}📦 Enviado
+          {% elif order.status == 'delivered' %}🏁 Entregue
+          {% elif order.status == 'cancelled' %}✕ Cancelado
+          {% else %}{{ order.get_status_display }}{% endif %}
+        </span>
+        <span class="toggle-arrow">▼</span>
+      </div>
+    </div>
+
+    <div class="order-card-body">
+
+      {# ── Barra de progresso ── #}
+      <div class="status-progress">
+        <div class="sp-step {% if order.status in 'paid,shipped,delivered' %}done{% elif order.status == 'pending' %}active{% endif %}">
+          <div class="sp-dot">{% if order.status in 'paid,shipped,delivered' %}✓{% else %}1{% endif %}</div>
+          <span class="sp-label">Pago</span>
+        </div>
+        <div class="sp-line {% if order.status in 'shipped,delivered' %}done{% endif %}"></div>
+        <div class="sp-step {% if order.status == 'delivered' %}done{% elif order.status == 'shipped' %}shipped-step{% endif %}">
+          <div class="sp-dot">{% if order.status == 'delivered' %}✓{% else %}2{% endif %}</div>
+          <span class="sp-label">Enviado</span>
+        </div>
+        <div class="sp-line {% if order.status == 'delivered' %}done{% endif %}"></div>
+        <div class="sp-step {% if order.status == 'delivered' %}done{% endif %}">
+          <div class="sp-dot">{% if order.status == 'delivered' %}✓{% else %}3{% endif %}</div>
+          <span class="sp-label">Entregue</span>
+        </div>
+      </div>
+
+      <div class="order-body-grid" style="margin-top:24px;">
+
+        {# ── Lista de itens ── #}
+        <div>
+          <div class="items-section-label">Itens do pedido</div>
+          {% for item in order.items.all %}
+          <div class="order-item-row">
+            <div class="item-thumb-sm">
+              {% if item.product.image %}
+                <img src="{{ item.product.image.url }}" alt="{{ item.product_name }}">
+              {% else %}
+                <span style="font-size:20px;color:var(--dim)">🖼️</span>
+              {% endif %}
+            </div>
+            <div class="item-info-sm">
+              <div class="item-name-sm">{{ item.product_name }}</div>
+              <div class="item-meta-sm">
+                {% if item.size %}Tam: {{ item.size }}{% endif %}
+                {% if item.color %}{% if item.size %} · {% endif %}{{ item.color }}{% endif %}
+              </div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;">
+              <div style="font-family:var(--font-b);font-size:11px;color:var(--dim);margin-bottom:2px;">x{{ item.quantity }}</div>
+              <div class="item-price-sm">R$ {{ item.unit_price }}</div>
+            </div>
+          </div>
+          {% endfor %}
+
+          <div class="order-summary-lines">
+            <div class="order-summary-line"><span class="sl">Subtotal</span><span class="sv">R$ {{ order.subtotal }}</span></div>
+            {% if order.coupon_discount > 0 %}
+            <div class="order-summary-line"><span class="sl" style="color:var(--success)">🏷 Cupom</span><span class="sv" style="color:var(--success)">−R$ {{ order.coupon_discount }}</span></div>
+            {% endif %}
+            {% if order.pix_discount > 0 %}
+            <div class="order-summary-line"><span class="sl" style="color:var(--success)">⚡ Desconto PIX</span><span class="sv" style="color:var(--success)">−R$ {{ order.pix_discount }}</span></div>
+            {% endif %}
+            <div class="order-summary-line"><span class="sl">Frete ({{ order.shipping_method|upper }})</span><span class="sv">{% if order.shipping_cost == 0 %}🎁 Grátis{% else %}R$ {{ order.shipping_cost }}{% endif %}</span></div>
+            <div class="order-summary-line total-line"><span class="sl">Total</span><span class="sv">R$ {{ order.total }}</span></div>
+          </div>
+        </div>
+
+        {# ── Rastreio ── #}
+        <div>
+          {% if order.tracking_code %}
+          <div class="tracking-box">
+            <div class="tracking-label">📦 Código de rastreio</div>
+            <div class="tracking-code">
+              {{ order.tracking_code }}
+              <button class="btn-copy-code" onclick="copyTracking('{{ order.tracking_code }}')" title="Copiar código">📋</button>
+            </div>
+            <a href="https://rastreamento.correios.com.br/app/index.php" target="_blank" rel="noopener" class="btn-track">
+              RASTREAR NOS CORREIOS →
+            </a>
+          </div>
+          {% elif order.status == 'shipped' %}
+          <div class="tracking-box">
+            <div class="tracking-label">📦 Rastreio</div>
+            <p class="tracking-pending">Código de rastreio ainda não disponível.<br>Em breve você receberá por e-mail.</p>
+          </div>
+          {% elif order.status == 'paid' %}
+          <div class="tracking-box" style="border-color:rgba(0,200,83,.2);background:rgba(0,200,83,.03);">
+            <div class="tracking-label" style="color:var(--success)">✅ Pagamento confirmado</div>
+            <p class="tracking-pending">Seu pedido está sendo preparado.<br>O código de rastreio será enviado ao seu e-mail assim que despachado.</p>
+          </div>
+          {% elif order.status == 'pending' %}
+          <div class="tracking-box" style="border-color:rgba(245,166,35,.2);background:rgba(245,166,35,.03);">
+            <div class="tracking-label" style="color:#f5a623">⏳ Aguardando pagamento</div>
+            {% if order.payment_method == 'pix' %}
+            <p class="tracking-pending">Realize o pagamento via PIX para processar o pedido.<br><strong style="color:#f5a623">Expira em 30 minutos.</strong></p>
+            {% else %}
+            <p class="tracking-pending">Aguardando confirmação do pagamento.</p>
+            {% endif %}
+          </div>
+          {% elif order.status == 'cancelled' %}
+          <div class="tracking-box" style="border-color:rgba(200,0,24,.2);background:rgba(200,0,24,.03);">
+            <div class="tracking-label" style="color:var(--crimson)">✕ Pedido cancelado</div>
+            <p class="tracking-pending">Este pedido foi cancelado.<br>Em caso de dúvidas, entre em contato conosco.</p>
+          </div>
+          {% endif %}
+
+          {# Método de pagamento #}
+          <div style="margin-top:14px;font-family:var(--font-b);font-size:12px;color:var(--dim);">
+            Pagamento: {% if order.payment_method == 'pix' %}⚡ PIX{% else %}💳 Cartão{% if order.installments > 1 %} — {{ order.installments }}x{% endif %}{% endif %}
+          </div>
+          {# Endereço de entrega #}
+          <div style="margin-top:10px;font-family:var(--font-b);font-size:12px;color:var(--dim);line-height:1.6;">
+            📍 {{ order.address.street }}, {{ order.address.number }}{% if order.address.complement %}, {{ order.address.complement }}{% endif %}<br>
+            {{ order.address.district }} — {{ order.address.city }}/{{ order.address.state }}<br>
+            CEP {{ order.address.cep }}
+          </div>
+        </div>
+
+      </div>{# /.order-body-grid #}
+    </div>{# /.order-card-body #}
+  </div>{# /.order-card #}
+  {% endfor %}
+  {% endif %}
+</div>{# /.page-wrapper #}
+
+<script>
+function toggleOrder(code) {
+  const card = document.getElementById('order-' + code);
+  if (card) card.classList.toggle('open');
+}
+
+function copyTracking(code) {
+  navigator.clipboard.writeText(code).then(() => {
+    const btn = event.target;
+    const orig = btn.textContent;
+    btn.textContent = '✓';
+    btn.style.color = 'var(--success)';
+    setTimeout(() => { btn.textContent = orig; btn.style.color = ''; }, 2500);
+  });
+}
+
+// Abre automaticamente o pedido mais recente
+document.addEventListener('DOMContentLoaded', () => {
+  const first = document.querySelector('.order-card');
+  if (first) first.classList.add('open');
+});
+</script>
+</body>
+</html>

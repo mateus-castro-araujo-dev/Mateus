@@ -1,0 +1,367 @@
+{% extends 'gestao/base.html' %}
+{% block title %}Relatórios — Fernanda Gestão{% endblock %}
+{% block topbar_title %}Relatórios{% endblock %}
+{% block extra_css %}
+<style>
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 16px; overflow-x: auto; gap: 8px; }
+.tab-btn {
+  padding: 12px 16px; font-weight: 700; color: var(--text2); font-family: inherit;
+  background: none; border: none; border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap;
+  font-size: 14px; transition: all .15s;
+}
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+.item-card {
+  background: var(--white); border-radius: var(--radius);
+  border: 1px solid var(--border); padding: 14px; margin-bottom: 10px;
+  box-shadow: var(--shadow);
+}
+.item-linha { display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px solid var(--border); font-size:13px; }
+.item-linha:last-child { border-bottom:none; }
+.item-label { font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:var(--text3); }
+
+@media (max-width: 640px) {
+  .table-wrap { display: none; }
+  .cards-mobile { display: block; }
+  .stat-grid { grid-template-columns: 1fr 1fr; }
+  .stat-card { flex-direction: column; text-align: center; padding: 16px 10px; gap: 8px; justify-content: center; align-items: center; }
+  .stat-icon { width: 42px; height: 42px; font-size: 18px; margin: 0 auto; }
+  .stat-value { font-size: 18px; line-height: 1.2; }
+}
+@media (min-width: 641px) {
+  .table-wrap { display: block; }
+  .cards-mobile { display: none; }
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="d-flex align-center justify-between flex-wrap gap-12 mb-16">
+    <div><h1 class="page-title">Relatórios</h1><p class="page-sub">Análise financeira e fluxo de caixa</p></div>
+    <button class="btn btn-outline-danger" onclick="exportarCSV()"><i class="bi bi-file-earmark-excel-fill"></i> Exportar CSV</button>
+  </div>
+  
+  <div class="card card-body mb-24">
+    <div class="row align-center">
+      <div class="col-12 col-sm-4 col-lg-3">
+        <label class="form-label">Data Inicial</label>
+        <input type="date" id="dataIni" class="form-control" value="{{ today }}">
+      </div>
+      <div class="col-12 col-sm-4 col-lg-3">
+        <label class="form-label">Data Final</label>
+        <input type="date" id="dataFim" class="form-control" value="{{ today }}">
+      </div>
+      <div class="col-12 col-sm-4 col-lg-3 d-flex align-center gap-8 mt-12" style="margin-top:auto; padding-bottom:8px;">
+        <button class="btn btn-primary w-100" onclick="gerarRelatorio()" id="btnGerar" style="height:46px; justify-content:center; border-radius: 12px;">
+          <i class="bi bi-search"></i> Gerar Relatório
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="relatorioContainer" style="display:none; animation: slideUp .3s ease">
+  <!-- Stats -->
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-icon blue"><i class="bi bi-box-seam"></i></div>
+      <div>
+        <div class="stat-value" id="totInsumos">R$ 0,00</div>
+        <div class="stat-label">Custo Insumos</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green"><i class="bi bi-bag-check-fill"></i></div>
+      <div>
+        <div class="stat-value" id="totVendas">R$ 0,00</div>
+        <div class="stat-label">Vendas (Bruto)</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon red"><i class="bi bi-receipt"></i></div>
+      <div>
+        <div class="stat-value" id="totGastos">R$ 0,00</div>
+        <div class="stat-label">Gastos</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon purple" id="iconResult"><i class="bi bi-piggy-bank-fill"></i></div>
+      <div>
+        <div class="stat-value" id="resultado" style="color:var(--purple)">R$ 0,00</div>
+        <div class="stat-label">Resultado Líquido</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="tabs px-20 pt-12">
+      <button class="tab-btn active" onclick="switchTab('tabVendas', this)">Vendas (<span id="countVendas">0</span>)</button>
+      <button class="tab-btn" onclick="switchTab('tabGastos', this)">Gastos (<span id="countGastos">0</span>)</button>
+      <button class="tab-btn" onclick="switchTab('tabInsumos', this)">Insumos (<span id="countInsumos">0</span>)</button>
+    </div>
+
+    <!-- Vendas Tab -->
+    <div id="tabVendas" class="tab-content active" style="padding: 0 20px 20px 20px;">
+      <div class="d-flex justify-between align-center mb-12 mt-12">
+        <span class="fw-700">Histórico de Vendas</span>
+        <button class="btn btn-outline-danger btn-sm" onclick="excluirPeriodo('vendas')"><i class="bi bi-trash"></i> Limpar Período</button>
+      </div>
+      <div class="table-wrap">
+        <div class="overflow-x">
+          <table class="table">
+            <thead><tr><th>#</th><th>Produto</th><th>Qtd</th><th>Desconto</th><th>Total</th><th>Lucro/Prej</th><th>Pagamento</th><th>Data</th></tr></thead>
+            <tbody id="tbVendas"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="cards-mobile" id="cmVendas"></div>
+    </div>
+
+    <!-- Gastos Tab -->
+    <div id="tabGastos" class="tab-content" style="padding: 0 20px 20px 20px;">
+      <div class="d-flex justify-between align-center mb-12 mt-12">
+        <span class="fw-700">Histórico de Gastos</span>
+        <button class="btn btn-outline-danger btn-sm" onclick="excluirPeriodo('gastos')"><i class="bi bi-trash"></i> Limpar Período</button>
+      </div>
+      <div class="table-wrap">
+        <div class="overflow-x">
+          <table class="table">
+            <thead><tr><th>#</th><th>Descrição</th><th>Categoria</th><th>Observação</th><th>Valor</th><th>Data</th></tr></thead>
+            <tbody id="tbGastos"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="cards-mobile" id="cmGastos"></div>
+    </div>
+
+    <!-- Insumos Tab -->
+    <div id="tabInsumos" class="tab-content" style="padding: 0 20px 20px 20px;">
+      <div class="d-flex justify-between align-center mb-12 mt-12">
+        <span class="fw-700">Entrada de Insumos</span>
+        <button class="btn btn-outline-danger btn-sm" onclick="excluirPeriodo('insumos')"><i class="bi bi-trash"></i> Limpar Período</button>
+      </div>
+      <div class="table-wrap">
+        <div class="overflow-x">
+          <table class="table">
+            <thead><tr><th>#</th><th>Nome</th><th>Qtd</th><th>Custo un.</th><th>Venda un.</th><th>Margem</th><th>Total</th><th>Data</th></tr></thead>
+            <tbody id="tbInsumos"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="cards-mobile" id="cmInsumos"></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const CSRF = getCsrf();
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(id).classList.add('active');
+}
+
+async function gerarRelatorio() {
+  const ini = document.getElementById('dataIni').value;
+  const fim = document.getElementById('dataFim').value;
+  if (!ini || !fim) { showToast('Selecione as datas.', 'error'); return; }
+  
+  const btn = document.getElementById('btnGerar');
+  btn.disabled = true; btn.innerHTML = '<i class="bi bi-hourglass"></i> Gerando...';
+  
+  try {
+    const res = await fetch(`/relatorios/gerar/?data_inicio=${ini}&data_fim=${fim}`);
+    const d = await res.json();
+    if (!d.success) throw new Error(d.error);
+    
+    // Stats calc
+    const totIns = d.insumos.reduce((s, i) => s + i.total, 0);
+    const totVen = d.vendas.reduce((s, v) => s + v.total, 0);
+    const totCustoVen = d.vendas.reduce((s, v) => s + (v.custo_da_venda || 0), 0);
+    const totGas = d.gastos.reduce((s, g) => s + g.valor, 0);
+    const result = totVen - totCustoVen - totGas;
+    
+    document.getElementById('totInsumos').textContent = fmtBRL(totIns);
+    document.getElementById('totVendas').textContent = fmtBRL(totVen);
+    document.getElementById('totGastos').textContent = fmtBRL(totGas);
+    
+    const resEl = document.getElementById('resultado');
+    const iconRes = document.getElementById('iconResult');
+    resEl.textContent = fmtBRL(result);
+    if (result > 0) { 
+      resEl.style.color = 'var(--green)'; 
+      iconRes.className = 'stat-icon green'; 
+      iconRes.innerHTML = '<i class="bi bi-graph-up-arrow"></i>'; 
+    }
+    else if (result < 0) { 
+      resEl.style.color = 'var(--danger)'; 
+      iconRes.className = 'stat-icon red'; 
+      iconRes.innerHTML = '<i class="bi bi-graph-down-arrow"></i>'; 
+    }
+    else { 
+      resEl.style.color = 'var(--purple)'; 
+      iconRes.className = 'stat-icon purple'; 
+      iconRes.innerHTML = '<i class="bi bi-dash-lg"></i>'; 
+    }
+    
+    document.getElementById('countVendas').textContent = d.vendas.length;
+    document.getElementById('countGastos').textContent = d.gastos.length;
+    document.getElementById('countInsumos').textContent = d.insumos.length;
+    
+    renderVendas(d.vendas);
+    renderGastos(d.gastos);
+    renderInsumos(d.insumos);
+    
+    document.getElementById('relatorioContainer').style.display = 'block';
+    
+  } catch (e) {
+    showToast(e.message || 'Erro ao gerar relatório', 'error');
+  }
+  btn.disabled = false; btn.innerHTML = '<i class="bi bi-search"></i> Gerar Relatório';
+}
+
+function renderVendas(vendas) {
+  const tb = document.getElementById('tbVendas');
+  const cm = document.getElementById('cmVendas');
+  if (!vendas.length) {
+    tb.innerHTML = '<tr><td colspan="8"><div class="empty-state"><i class="bi bi-bag"></i><p>Nenhuma venda no período.</p></div></td></tr>';
+    cm.innerHTML = '<div class="empty-state"><i class="bi bi-bag"></i><p>Nenhuma venda no período.</p></div>';
+    return;
+  }
+  
+  tb.innerHTML = vendas.map(v => {
+    let lucroCls = v.margem_venda > 0 ? 'text-green' : (v.margem_venda < 0 ? 'text-red' : 'text-muted');
+    return `<tr>
+      <td class="text-xs text-muted fw-700">${v.num}</td>
+      <td class="fw-700">${escapeHTML(v.insumo)}</td>
+      <td>${v.quantidade} ${v.unidade}</td>
+      <td class="text-red">${v.desconto > 0 ? '-' + fmtBRL(v.desconto) : '—'}</td>
+      <td class="fw-700 text-green">${fmtBRL(v.total)}</td>
+      <td class="${lucroCls} fw-700">${v.margem_venda !== null ? v.margem_venda.toFixed(1)+'%' : '—'}</td>
+      <td><span class="badge badge-${v.forma_pagamento}">${v.forma_pagamento.replace('_', ' ')}</span></td>
+      <td class="text-xs text-muted nowrap">${v.data_hora}</td>
+    </tr>`;
+  }).join('');
+  
+  cm.innerHTML = vendas.map(v => {
+    let lucroCls = v.margem_venda > 0 ? 'text-green' : (v.margem_venda < 0 ? 'text-red' : 'text-muted');
+    return `<div class="item-card">
+      <div class="d-flex justify-between mb-8">
+        <div><div class="fw-800" style="font-size:15px">${escapeHTML(v.insumo)}</div><div class="text-xs text-muted">${v.data_hora}</div></div>
+        <div class="fw-800 text-green" style="font-size:16px">${fmtBRL(v.total)}</div>
+      </div>
+      <div class="item-linha"><span class="item-label">Qtd</span><span>${v.quantidade} ${v.unidade}</span></div>
+      <div class="item-linha"><span class="item-label">Margem</span><span class="${lucroCls} fw-700">${v.margem_venda !== null ? v.margem_venda.toFixed(1)+'%' : '—'}</span></div>
+      <div class="item-linha"><span class="item-label">Pagamento</span><span class="badge badge-${v.forma_pagamento}">${v.forma_pagamento.replace('_', ' ')}</span></div>
+    </div>`;
+  }).join('');
+}
+
+function renderGastos(gastos) {
+  const tb = document.getElementById('tbGastos');
+  const cm = document.getElementById('cmGastos');
+  if (!gastos.length) {
+    tb.innerHTML = '<tr><td colspan="6"><div class="empty-state"><i class="bi bi-receipt"></i><p>Nenhum gasto no período.</p></div></td></tr>';
+    cm.innerHTML = '<div class="empty-state"><i class="bi bi-receipt"></i><p>Nenhum gasto no período.</p></div>';
+    return;
+  }
+  
+  tb.innerHTML = gastos.map(g => `<tr>
+    <td class="text-xs text-muted fw-700">${g.num}</td>
+    <td class="fw-700">${escapeHTML(g.descricao)}</td>
+    <td><span class="badge badge-${g.categoria}">${g.categoria}</span></td>
+    <td class="text-muted text-xs">${escapeHTML(g.observacao)||'—'}</td>
+    <td class="fw-700 text-red">${fmtBRL(g.valor)}</td>
+    <td class="text-xs text-muted nowrap">${g.data_hora}</td>
+  </tr>`).join('');
+  
+  cm.innerHTML = gastos.map(g => `<div class="item-card">
+    <div class="d-flex justify-between mb-8">
+      <div><div class="fw-800" style="font-size:15px">${escapeHTML(g.descricao)}</div><div class="text-xs text-muted">${g.data_hora}</div></div>
+      <div class="fw-800 text-red" style="font-size:16px">${fmtBRL(g.valor)}</div>
+    </div>
+    <div class="item-linha"><span class="item-label">Categoria</span><span class="badge badge-${g.categoria}">${g.categoria}</span></div>
+    ${g.observacao ? `<div class="item-linha"><span class="item-label">Obs</span><span class="text-xs text-muted">${escapeHTML(g.observacao)}</span></div>` : ''}
+  </div>`).join('');
+}
+
+function renderInsumos(insumos) {
+  const tb = document.getElementById('tbInsumos');
+  const cm = document.getElementById('cmInsumos');
+  if (!insumos.length) {
+    tb.innerHTML = '<tr><td colspan="8"><div class="empty-state"><i class="bi bi-box-seam"></i><p>Nenhum insumo cadastrado no período.</p></div></td></tr>';
+    cm.innerHTML = '<div class="empty-state"><i class="bi bi-box-seam"></i><p>Nenhum insumo cadastrado no período.</p></div>';
+    return;
+  }
+  
+  tb.innerHTML = insumos.map(i => `<tr>
+    <td class="text-xs text-muted fw-700">${i.num}</td>
+    <td class="fw-700">${escapeHTML(i.nome)}</td>
+    <td>${i.quantidade} ${i.unidade}</td>
+    <td>${fmtBRL(i.preco_custo)}</td>
+    <td>${fmtBRL(i.preco)}</td>
+    <td class="text-green fw-700">${i.margem !== null ? i.margem.toFixed(1)+'%' : '—'}</td>
+    <td class="fw-700">${fmtBRL(i.total)}</td>
+    <td class="text-xs text-muted nowrap">${i.data_hora}</td>
+  </tr>`).join('');
+  
+  cm.innerHTML = insumos.map(i => `<div class="item-card">
+    <div class="d-flex justify-between mb-8">
+      <div><div class="fw-800" style="font-size:15px">${escapeHTML(i.nome)}</div><div class="text-xs text-muted">${i.data_hora}</div></div>
+      <div class="fw-800" style="font-size:16px">${fmtBRL(i.total)}</div>
+    </div>
+    <div class="item-linha"><span class="item-label">Qtd</span><span>${i.quantidade} ${i.unidade}</span></div>
+    <div class="item-linha"><span class="item-label">Custo | Venda</span><span class="text-xs">${fmtBRL(i.preco_custo)} | ${fmtBRL(i.preco)}</span></div>
+    <div class="item-linha"><span class="item-label">Margem</span><span class="text-green fw-700">${i.margem !== null ? i.margem.toFixed(1)+'%' : '—'}</span></div>
+  </div>`).join('');
+}
+
+function exportarCSV() {
+  const ini = document.getElementById('dataIni').value;
+  const fim = document.getElementById('dataFim').value;
+  if (!ini || !fim) { showToast('Selecione as datas para exportar.', 'error'); return; }
+  window.location.href = `/relatorios/exportar-csv/?data_inicio=${ini}&data_fim=${fim}`;
+}
+
+async function excluirPeriodo(tipo) {
+  const ini = document.getElementById('dataIni').value;
+  const fim = document.getElementById('dataFim').value;
+  if (!ini || !fim) return;
+  
+  if (!confirm(`⚠️ Tem certeza que deseja excluir todos os registros de ${tipo} deste período? Esta ação não pode ser desfeita.`)) return;
+  
+  const urlMap = {
+    'vendas': '/relatorios/excluir-vendas-periodo/',
+    'gastos': '/relatorios/excluir-gastos-periodo/',
+    'insumos': '/relatorios/excluir-insumos-periodo/'
+  };
+  
+  try {
+    const res = await fetch(urlMap[tipo], {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
+      body: JSON.stringify({data_inicio: ini, data_fim: fim})
+    });
+    const d = await res.json();
+    if (!d.success) throw new Error(d.error);
+    showToast(`✅ ${d.count} registro(s) de ${tipo} excluído(s) do período!`);
+    gerarRelatorio();
+  } catch(e) {
+    showToast(e.message || `Erro ao excluir ${tipo}.`, 'error');
+  }
+}
+// Generate initially on load if dates are present
+document.addEventListener('DOMContentLoaded', () => {
+  if (document.getElementById('dataIni').value && document.getElementById('dataFim').value) {
+    gerarRelatorio();
+  }
+});
+</script>
+{% endblock %}

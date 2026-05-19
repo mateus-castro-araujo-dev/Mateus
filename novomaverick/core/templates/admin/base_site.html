@@ -1,0 +1,643 @@
+{% extends "admin/base.html" %}
+{% load i18n %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} — {% endif %}{{ title }} | MAVERICK ADMIN{% endblock %}
+
+{% block branding %}
+<div id="site-name">
+  <a href="{% url 'admin:index' %}" style="display:flex;align-items:center;gap:10px;text-decoration:none;">
+    <span style="font-size:22px;color:#c80018;filter:drop-shadow(0 0 6px #c80018);">✦</span>
+    <span style="font-family:'Anton',sans-serif;font-size:22px;letter-spacing:6px;color:#fff;">MAVERICK<span style="color:#c80018;">.</span></span>
+    <span style="font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:4px;color:#555;text-transform:uppercase;margin-left:4px;">ADMIN</span>
+  </a>
+</div>
+{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ── VARS ── */
+:root {
+  --cr: #c80018;
+  --cr-dim: rgba(200,0,24,.12);
+  --cr-glow: rgba(200,0,24,.2);
+  --bg: #080808;
+  --bg2: #0d0d0d;
+  --bg3: #111;
+  --bg4: #161616;
+  --brd: #1c1c1c;
+  --brd2: #2a2a2a;
+  --text: #ebebeb;
+  --text2: #c0c0c0;
+  --muted: #777;
+  --dim: #333;
+  --success: #00c853;
+  --warn: #f5a623;
+  --info: #2196f3;
+  --fd: 'Anton', sans-serif;
+  --fb: 'Barlow Condensed', sans-serif;
+
+  /* STATUS COLORS */
+  --s-pending:    #f5a623;
+  --s-paid:       #2196f3;
+  --s-processing: #9c27b0;
+  --s-shipped:    #00bcd4;
+  --s-delivered:  #00c853;
+  --s-cancelled:  #c80018;
+  --s-refunded:   #607d8b;
+}
+
+/* ── BASE ── */
+html, body {
+  background: var(--bg) !important;
+  color: var(--text) !important;
+  font-family: var(--fb) !important;
+  font-size: 15px !important;   /* ← tamanho base aumentado */
+}
+
+/* ── HEADER ── */
+#header {
+  background: #030303 !important;
+  border-bottom: 1px solid var(--brd) !important;
+  padding: 0 28px !important;
+  height: 60px !important;
+  display: flex !important;
+  align-items: center !important;
+  box-shadow: 0 1px 0 rgba(200,0,24,.18) !important;
+}
+#header #site-name a { color: #fff !important; }
+#user-tools {
+  font-family: var(--fb) !important;
+  font-size: 13px !important;
+  letter-spacing: 2px !important;
+  color: var(--muted) !important;
+}
+#user-tools a { color: var(--muted) !important; text-decoration: none !important; transition: color .2s !important; }
+#user-tools a:hover { color: var(--cr) !important; }
+
+/* ── BREADCRUMBS ── */
+.breadcrumbs {
+  background: var(--bg2) !important;
+  border-bottom: 1px solid var(--brd) !important;
+  padding: 11px 28px !important;
+  font-family: var(--fb) !important;
+  font-size: 13px !important;
+  letter-spacing: 2px !important;
+  text-transform: uppercase !important;
+  color: var(--muted) !important;
+}
+.breadcrumbs a { color: var(--muted) !important; text-decoration: none !important; }
+.breadcrumbs a:hover { color: var(--cr) !important; }
+
+/* ── SIDEBAR ── */
+#nav-sidebar { background: var(--bg2) !important; border-right: 1px solid var(--brd) !important; }
+.toggle-nav-sidebar { background: var(--bg2) !important; border-right: 1px solid var(--brd) !important; color: var(--muted) !important; }
+.toggle-nav-sidebar:hover { color: var(--text) !important; }
+
+#nav-sidebar .module caption,
+#nav-sidebar .module > h2 {
+  background: transparent !important;
+  color: var(--cr) !important;
+  font-family: var(--fb) !important;
+  font-weight: 700 !important;
+  font-size: 11px !important;
+  letter-spacing: 4px !important;
+  text-transform: uppercase !important;
+  padding: 18px 18px 10px !important;
+  border-bottom: 1px solid var(--brd) !important;
+}
+#nav-sidebar th a,
+#nav-sidebar td a {
+  color: var(--text2) !important;
+  font-family: var(--fb) !important;
+  font-size: 14px !important;
+  letter-spacing: 1px !important;
+  padding: 9px 18px !important;
+  display: block !important;
+  transition: color .2s, background .2s !important;
+  text-decoration: none !important;
+}
+#nav-sidebar th a:hover,
+#nav-sidebar td a:hover {
+  color: #fff !important;
+  background: var(--cr-dim) !important;
+}
+
+/* ── CONTENT AREA ── */
+#content { background: var(--bg) !important; color: var(--text) !important; padding: 28px !important; }
+#content-main { background: transparent !important; }
+.colMS { background: var(--bg) !important; }
+
+/* ── PAGE TITLE ── */
+#content h1 {
+  font-family: var(--fd) !important;
+  font-size: 2.2rem !important;
+  letter-spacing: 4px !important;
+  color: var(--text) !important;
+  margin-bottom: 24px !important;
+  text-transform: uppercase !important;
+}
+
+/* ── MÓDULOS ── */
+.module {
+  background: var(--bg2) !important;
+  border: 1px solid var(--brd) !important;
+  border-radius: 0 !important;
+  margin-bottom: 18px !important;
+}
+.module caption,
+.module > h2,
+.module > h3 {
+  background: var(--bg3) !important;
+  color: var(--cr) !important;
+  font-family: var(--fb) !important;
+  font-weight: 700 !important;
+  font-size: 12px !important;
+  letter-spacing: 4px !important;
+  text-transform: uppercase !important;
+  padding: 13px 18px !important;
+  border-bottom: 1px solid var(--brd) !important;
+}
+
+/* ── TABELAS DE LISTAGEM ── */
+#result_list, .results table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  font-family: var(--fb) !important;
+}
+#result_list thead th,
+.results thead th {
+  background: var(--bg3) !important;
+  color: var(--muted) !important;
+  font-size: 11px !important;
+  letter-spacing: 3px !important;
+  text-transform: uppercase !important;
+  padding: 13px 18px !important;
+  border-bottom: 2px solid var(--brd2) !important;
+  border-right: none !important;
+  font-weight: 700 !important;
+}
+#result_list thead th a,
+.results thead th a {
+  color: var(--muted) !important;
+  text-decoration: none !important;
+  transition: color .2s !important;
+}
+#result_list thead th a:hover,
+.results thead th a:hover { color: var(--cr) !important; }
+#result_list thead th.sorted a { color: var(--cr) !important; }
+#result_list thead th.sorted { background: rgba(200,0,24,.06) !important; }
+
+#result_list tbody tr,
+.results tbody tr {
+  background: var(--bg2) !important;
+  border-bottom: 1px solid var(--brd) !important;
+  transition: background .15s !important;
+}
+#result_list tbody tr:hover,
+.results tbody tr:hover { background: var(--bg4) !important; }
+#result_list tbody tr.selected,
+.results tbody tr.selected { background: rgba(200,0,24,.08) !important; }
+
+#result_list td,
+.results td {
+  color: var(--text) !important;
+  font-size: 15px !important;
+  padding: 13px 18px !important;
+  border-right: none !important;
+  vertical-align: middle !important;
+}
+#result_list td a,
+.results td a {
+  color: var(--text) !important;
+  text-decoration: none !important;
+  font-weight: 600 !important;
+  transition: color .2s !important;
+}
+#result_list td a:hover,
+.results td a:hover { color: var(--cr) !important; }
+
+/* ── BADGES DE STATUS ── */
+.status-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  border-radius: 2px;
+}
+.status-pending    { background: rgba(245,166,35,.15); color: var(--s-pending);    border: 1px solid rgba(245,166,35,.4); }
+.status-paid       { background: rgba(33,150,243,.12); color: var(--s-paid);       border: 1px solid rgba(33,150,243,.4); }
+.status-processing { background: rgba(156,39,176,.12); color: var(--s-processing); border: 1px solid rgba(156,39,176,.4); }
+.status-shipped    { background: rgba(0,188,212,.12);  color: var(--s-shipped);    border: 1px solid rgba(0,188,212,.4);  }
+.status-delivered  { background: rgba(0,200,83,.12);   color: var(--s-delivered);  border: 1px solid rgba(0,200,83,.4);   }
+.status-cancelled  { background: rgba(200,0,24,.12);   color: var(--s-cancelled);  border: 1px solid rgba(200,0,24,.4);   }
+.status-refunded   { background: rgba(96,125,139,.12); color: var(--s-refunded);   border: 1px solid rgba(96,125,139,.4); }
+
+/* ── CHECKBOXES ── */
+input[type="checkbox"] { accent-color: var(--cr) !important; width: 15px !important; height: 15px !important; }
+
+/* ── PAGINAÇÃO ── */
+.paginator {
+  background: var(--bg2) !important;
+  border: 1px solid var(--brd) !important;
+  border-top: none !important;
+  padding: 13px 18px !important;
+  font-family: var(--fb) !important;
+  font-size: 13px !important;
+  letter-spacing: 1px !important;
+  color: var(--muted) !important;
+}
+.paginator a { color: var(--text) !important; text-decoration: none !important; margin: 0 5px !important; }
+.paginator a:hover { color: var(--cr) !important; }
+.paginator .this-page { color: var(--cr) !important; font-weight: 700 !important; }
+
+/* ── SEARCH BAR ── */
+#searchbar,
+#toolbar form input[type="search"] {
+  background: var(--bg3) !important;
+  border: 1px solid var(--brd2) !important;
+  color: var(--text) !important;
+  font-family: var(--fb) !important;
+  padding: 9px 16px !important;
+  font-size: 15px !important;
+  width: 340px !important;
+}
+#searchbar:focus,
+#toolbar form input[type="search"]:focus {
+  border-color: var(--cr) !important;
+  outline: none !important;
+  box-shadow: 0 0 14px var(--cr-glow) !important;
+}
+#toolbar {
+  background: var(--bg2) !important;
+  border: 1px solid var(--brd) !important;
+  border-bottom: none !important;
+  padding: 13px 18px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  flex-wrap: wrap !important;
+}
+input[type="submit"].default {
+  background: var(--cr) !important;
+  border: none !important;
+  color: #fff !important;
+  font-family: var(--fb) !important;
+  font-weight: 700 !important;
+  font-size: 12px !important;
+  letter-spacing: 2px !important;
+  text-transform: uppercase !important;
+  padding: 9px 20px !important;
+  cursor: pointer !important;
+  transition: background .2s !important;
+  border-radius: 0 !important;
+}
+input[type="submit"].default:hover { background: #a50014 !important; }
+
+/* ── FILTROS LATERAIS ── */
+#changelist-filter {
+  background: var(--bg2) !important;
+  border: 1px solid var(--brd) !important;
+  border-left: none !important;
+  min-width: 200px !important;
+}
+#changelist-filter h2 {
+  background: var(--bg3) !important;
+  color: var(--cr) !important;
+  font-family: var(--fb) !important;
+  font-size: 11px !important;
+  letter-spacing: 4px !important;
+  text-transform: uppercase !important;
+  padding: 13px 18px !important;
+  border-bottom: 1px solid var(--brd) !important;
+  margin: 0 !important;
+}
+#changelist-filter h3 {
+  color: var(--muted) !important;
+  font-family: var(--fb) !important;
+  font-size: 11px !important;
+  letter-spacing: 3px !important;
+  text-transform: uppercase !important;
+  padding: 15px 18px 7px !important;
+  margin: 0 !important;
+  border-top: 1px solid var(--brd) !important;
+}
+#changelist-filter ul { list-style: none !important; padding: 0 0 4px !important; margin: 0 !important; }
+#changelist-filter li { padding: 0 !important; }
+#changelist-filter li a {
+  display: block !important;
+  color: var(--text2) !important;
+  font-family: var(--fb) !important;
+  font-size: 14px !important;
+  padding: 7px 18px !important;
+  text-decoration: none !important;
+  transition: color .2s, background .2s !important;
+}
+#changelist-filter li a:hover { color: #fff !important; background: var(--cr-dim) !important; }
+#changelist-filter li.selected a { color: var(--cr) !important; font-weight: 700 !important; }
+
+/* ── ACTIONS BAR ── */
+.actions {
+  background: var(--bg3) !important;
+  border: 1px solid var(--brd) !important;
+  border-top: none !important;
+  padding: 11px 18px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+.actions label { color: var(--muted) !important; font-family: var(--fb) !important; font-size: 13px !important; letter-spacing: 1px !important; }
+.actions select {
+  background: var(--bg2) !important;
+  border: 1px solid var(--brd2) !important;
+  color: var(--text) !important;
+  font-family: var(--fb) !important;
+  padding: 7px 12px !important;
+  font-size: 14px !important;
+}
+.actions button[type="submit"] {
+  background: var(--bg2) !important;
+  border: 1px solid var(--brd2) !important;
+  color: var(--text) !important;
+  font-family: var(--fb) !important;
+  font-size: 13px !important;
+  letter-spacing: 1px !important;
+  padding: 7px 16px !important;
+  cursor: pointer !important;
+  transition: border-color .2s, color .2s !important;
+}
+.actions button[type="submit"]:hover { border-color: var(--cr) !important; color: var(--cr) !important; }
+
+/* ── FORMULÁRIOS (add/change) ── */
+.form-row,
+.aligned .form-row {
+  border-bottom: 1px solid var(--brd) !important;
+  padding: 16px 0 !important;
+}
+.form-row label,
+.aligned label {
+  color: var(--text2) !important;
+  font-family: var(--fb) !important;
+  font-size: 13px !important;
+  letter-spacing: 2px !important;
+  text-transform: uppercase !important;
+  font-weight: 700 !important;
+}
+.form-row input[type="text"],
+.form-row input[type="number"],
+.form-row input[type="email"],
+.form-row input[type="password"],
+.form-row input[type="url"],
+.form-row textarea,
+.form-row select,
+.aligned input[type="text"],
+.aligned input[type="number"],
+.aligned input[type="email"],
+.aligned textarea,
+.aligned select {
+  background: #000 !important;
+  border: 1px solid var(--brd2) !important;
+  color: var(--text) !important;
+  font-family: var(--fb) !important;
+  font-size: 15px !important;
+  padding: 11px 14px !important;
+  transition: border-color .2s, box-shadow .2s !important;
+  border-radius: 0 !important;
+  width: 100% !important;
+  max-width: 600px !important;
+}
+.form-row input:focus,
+.form-row textarea:focus,
+.form-row select:focus,
+.aligned input:focus,
+.aligned textarea:focus,
+.aligned select:focus {
+  border-color: var(--cr) !important;
+  outline: none !important;
+  box-shadow: 0 0 14px var(--cr-glow) !important;
+}
+.help {
+  color: var(--muted) !important;
+  font-size: 13px !important;
+  font-family: var(--fb) !important;
+  margin-top: 5px !important;
+  letter-spacing: .5px !important;
+}
+.errorlist li {
+  background: rgba(200,0,24,.1) !important;
+  border-left: 3px solid var(--cr) !important;
+  color: #ff6b6b !important;
+  font-family: var(--fb) !important;
+  font-size: 13px !important;
+  letter-spacing: 1px !important;
+  padding: 9px 14px !important;
+  list-style: none !important;
+  margin-bottom: 4px !important;
+}
+
+/* ── REQUIRED FIELD indicator ── */
+.required { color: var(--cr) !important; font-size: 11px !important; margin-left: 3px !important; }
+
+/* ── BOTÕES DE SALVAR ── */
+.submit-row {
+  background: var(--bg2) !important;
+  border: 1px solid var(--brd) !important;
+  padding: 16px 22px !important;
+  display: flex !important;
+  gap: 12px !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  position: sticky !important;
+  bottom: 0 !important;
+  z-index: 99 !important;
+  box-shadow: 0 -4px 20px rgba(0,0,0,.5) !important;
+}
+.submit-row input[type="submit"],
+.submit-row button[type="submit"] {
+  background: var(--cr) !important;
+  border: none !important;
+  color: #fff !important;
+  font-family: var(--fb) !important;
+  font-weight: 700 !important;
+  font-size: 13px !important;
+  letter-spacing: 3px !important;
+  text-transform: uppercase !important;
+  padding: 13px 28px !important;
+  cursor: pointer !important;
+  transition: background .2s, transform .15s !important;
+  border-radius: 0 !important;
+}
+.submit-row input[type="submit"]:hover { background: #a50014 !important; transform: translateY(-1px) !important; }
+
+/* Salvar e continuar / Salvar e adicionar outro — visual secundário */
+.submit-row input[name="_continue"],
+.submit-row input[name="_addanother"] {
+  background: transparent !important;
+  border: 1px solid var(--brd2) !important;
+  color: var(--text2) !important;
+}
+.submit-row input[name="_continue"]:hover,
+.submit-row input[name="_addanother"]:hover {
+  border-color: var(--cr) !important;
+  color: var(--cr) !important;
+  background: var(--cr-dim) !important;
+}
+.submit-row .deletelink {
+  color: var(--cr) !important;
+  font-family: var(--fb) !important;
+  font-size: 12px !important;
+  letter-spacing: 2px !important;
+  text-transform: uppercase !important;
+  margin-left: auto !important;
+  text-decoration: none !important;
+  border: 1px solid rgba(200,0,24,.3) !important;
+  padding: 12px 20px !important;
+  transition: background .2s !important;
+}
+.submit-row .deletelink:hover { background: rgba(200,0,24,.12) !important; }
+
+/* ── FIELDSETS ── */
+fieldset {
+  background: var(--bg2) !important;
+  border: 1px solid var(--brd) !important;
+  margin-bottom: 18px !important;
+  padding: 0 !important;
+}
+fieldset h2 {
+  background: var(--bg3) !important;
+  color: var(--cr) !important;
+  font-family: var(--fb) !important;
+  font-size: 12px !important;
+  letter-spacing: 4px !important;
+  text-transform: uppercase !important;
+  padding: 13px 22px !important;
+  border-bottom: 1px solid var(--brd) !important;
+  margin: 0 !important;
+}
+.aligned { padding: 0 22px !important; }
+
+/* Descrição dos fieldsets */
+fieldset .description,
+.fieldset-description {
+  color: var(--muted) !important;
+  font-family: var(--fb) !important;
+  font-size: 13px !important;
+  padding: 10px 22px !important;
+  border-bottom: 1px solid var(--brd) !important;
+  background: rgba(200,0,24,.04) !important;
+  letter-spacing: .5px !important;
+}
+
+/* ── INLINE TABLES ── */
+.inline-group {
+  background: var(--bg2) !important;
+  border: 1px solid var(--brd) !important;
+  margin-bottom: 18px !important;
+}
+.inline-group h2 {
+  background: var(--bg3) !important;
+  color: var(--cr) !important;
+  font-family: var(--fb) !important;
+  font-size: 12px !important;
+  letter-spacing: 4px !important;
+  text-transform: uppercase !important;
+  padding: 13px 18px !important;
+  border-bottom: 1px solid var(--brd) !important;
+  margin: 0 !important;
+}
+.inline-related, .tabular.inline-related { background: transparent !important; }
+
+/* Cabeçalho das colunas do inline */
+.tabular .form-row:first-child th {
+  color: var(--muted) !important;
+  font-size: 11px !important;
+  letter-spacing: 2px !important;
+  text-transform: uppercase !important;
+  font-family: var(--fb) !important;
+  font-weight: 700 !important;
+  padding: 10px 8px !important;
+  background: var(--bg3) !important;
+}
+
+/* ── DASHBOARD (index) ── */
+#content-main .module table { width: 100% !important; }
+#content-main .module table th { background: transparent !important; }
+#content-main .module table a {
+  color: var(--text) !important;
+  font-family: var(--fb) !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  letter-spacing: 1px !important;
+  transition: color .2s !important;
+}
+#content-main .module table a:hover { color: var(--cr) !important; }
+#content-main .module table .addlink,
+#content-main .module table .changelink {
+  color: var(--muted) !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+}
+#content-main .module table .addlink:hover,
+#content-main .module table .changelink:hover { color: var(--cr) !important; }
+
+/* ── MENSAGENS DO SISTEMA ── */
+.messagelist li {
+  font-family: var(--fb) !important;
+  font-size: 14px !important;
+  letter-spacing: 1px !important;
+  padding: 13px 22px !important;
+  margin-bottom: 3px !important;
+  border-left: 3px solid !important;
+}
+.messagelist .success { background: rgba(0,200,83,.08) !important; border-color: var(--success) !important; color: var(--success) !important; }
+.messagelist .error   { background: rgba(200,0,24,.1)  !important; border-color: var(--cr)      !important; color: #ff6b6b !important; }
+.messagelist .warning { background: rgba(245,166,35,.08)!important; border-color: var(--warn)    !important; color: var(--warn) !important; }
+
+/* ── LINKS gerais ── */
+a:link, a:visited { color: var(--text) !important; }
+a:hover { color: var(--cr) !important; }
+
+/* ── SELECT2 / widgets de relacionamento ── */
+.related-widget-wrapper { display: flex !important; align-items: center !important; gap: 8px !important; }
+.related-lookup, .add-related {
+  color: var(--cr) !important;
+  font-size: 16px !important;
+  opacity: .8 !important;
+  transition: opacity .2s !important;
+}
+.related-lookup:hover, .add-related:hover { opacity: 1 !important; }
+
+/* ── OBJECT TOOLS (histórico, ver no site) ── */
+.object-tools a {
+  background: var(--bg3) !important;
+  border: 1px solid var(--brd2) !important;
+  color: var(--text2) !important;
+  font-family: var(--fb) !important;
+  font-size: 12px !important;
+  letter-spacing: 2px !important;
+  text-transform: uppercase !important;
+  padding: 8px 16px !important;
+  text-decoration: none !important;
+  transition: color .2s, border-color .2s !important;
+}
+.object-tools a:hover { color: var(--cr) !important; border-color: var(--cr) !important; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--cr); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: #a50014; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 767px) {
+  #header { padding: 0 16px !important; }
+  #content { padding: 16px !important; }
+  .submit-row { position: relative !important; }
+}
+</style>
+{% endblock %}

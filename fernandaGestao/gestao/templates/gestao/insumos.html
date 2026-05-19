@@ -1,0 +1,429 @@
+{% extends 'gestao/base.html' %}
+{% block title %}Insumos — Fernanda Gestão{% endblock %}
+{% block topbar_title %}Insumos{% endblock %}
+{% block extra_css %}
+<style>
+.insumo-card {
+  background: var(--white); border-radius: var(--radius);
+  border: 1px solid var(--border); box-shadow: var(--shadow);
+  overflow: hidden; height: 100%;
+  display: flex; flex-direction: column;
+  transition: transform .2s, box-shadow .2s;
+}
+.insumo-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.insumo-card-body { padding: 16px; flex: 1; }
+.insumo-card-footer {
+  padding: 10px 14px; border-top: 1px solid var(--border);
+  display: flex; gap: 8px; background: var(--bg);
+}
+.btn-repor {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 9px 0; border: none; border-radius: 10px;
+  background: var(--primary-l); color: var(--primary);
+  font-size: 13px; font-weight: 700; font-family: inherit;
+  cursor: pointer; transition: all .15s;
+}
+.btn-repor:hover { background: var(--primary); color: white; }
+.stat-mini { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--text3); }
+.estoque-ok { background: var(--green-l); color: var(--green); }
+.estoque-baixo { background: var(--orange-l); color: var(--orange); }
+.estoque-zero { background: var(--danger-l); color: var(--danger); }
+.bar-wrap { height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+.bar-fill { height: 100%; border-radius: 3px; background: var(--green); transition: width .4s; }
+.bar-fill.neg { background: var(--danger); }
+.search-box {
+  position: relative; max-width: 300px;
+}
+.search-box i {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  color: var(--text3); pointer-events: none;
+}
+.search-box input {
+  padding-left: 38px; background: var(--white);
+  border: 1.5px solid var(--border); border-radius: 12px;
+  font-family: inherit; font-size: 14px; outline: none;
+  padding-top: 10px; padding-bottom: 10px; padding-right: 14px;
+  transition: border-color .15s; width: 100%;
+}
+.search-box input:focus { border-color: var(--primary); }
+.qty-stepper { display: flex; align-items: center; border: 1.5px solid var(--border); border-radius: 12px; overflow: hidden; }
+.qty-stepper button {
+  width: 48px; height: 52px; border: none; background: var(--bg);
+  font-size: 22px; cursor: pointer; color: var(--text); transition: background .15s; flex-shrink: 0;
+}
+.qty-stepper button:hover { background: var(--primary-l); color: var(--primary); }
+.qty-stepper input {
+  flex: 1; height: 52px; border: none;
+  border-left: 1px solid var(--border); border-right: 1px solid var(--border);
+  text-align: center; font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 22px; font-weight: 800; color: var(--text);
+  background: var(--white); outline: none; min-width: 0;
+}
+.margem-preview {
+  border-radius: 12px; padding: 12px 14px; margin-bottom: 14px;
+  border: 1.5px solid var(--border);
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="d-flex align-center justify-between flex-wrap gap-12 mb-12">
+    <div>
+      <h1 class="page-title">Insumos</h1>
+      <p class="page-sub">Controle de estoque e margem de lucro</p>
+    </div>
+    <div class="d-flex gap-8 flex-wrap">
+      {% if insumos %}<button class="btn btn-outline-danger btn-sm" onclick="confirmarExcluirTodos()"><i class="bi bi-trash3-fill"></i> Excluir todos</button>{% endif %}
+      <button class="btn btn-primary" onclick="openModal('modalInsumo')"><i class="bi bi-plus-lg"></i> Novo Insumo</button>
+    </div>
+  </div>
+  {% if insumos %}
+  <div class="search-box">
+    <i class="bi bi-search"></i>
+    <input type="text" id="busca" placeholder="Buscar insumo..." oninput="filtrar(this.value)">
+  </div>
+  {% endif %}
+</div>
+
+<div class="row" id="grid">
+{% for i in insumos %}
+<div class="col-12 col-sm-6 col-lg-4 insumo-col" id="ci-{{ i.id }}" data-nome="{{ i.nome|lower }}">
+  <div class="insumo-card">
+    <div class="insumo-card-body">
+      <div class="d-flex justify-between align-center mb-12">
+        <div class="flex-1 min-w-0">
+          <div class="fw-800 truncate" style="font-size:15px">{{ i.nome }}</div>
+          <div class="text-xs text-muted mt-4">{{ i.data_hora|date:"d/m/Y H:i" }}</div>
+        </div>
+        {% if i.quantidade <= 0 %}
+          <span class="badge estoque-zero ms-auto" id="badge-{{ i.id }}">Sem estoque</span>
+        {% elif i.quantidade < 5 %}
+          <span class="badge estoque-baixo ms-auto" id="badge-{{ i.id }}">Estoque baixo</span>
+        {% else %}
+          <span class="badge estoque-ok ms-auto" id="badge-{{ i.id }}">Em estoque</span>
+        {% endif %}
+      </div>
+      <div class="row" style="margin:-4px">
+        <div class="col-6" style="padding:4px">
+          <div class="stat-mini">Custo unit.</div>
+          <div class="fw-700 text-red">R$ {{ i.preco_custo|floatformat:2 }}</div>
+        </div>
+        <div class="col-6" style="padding:4px">
+          <div class="stat-mini">Preço venda</div>
+          <div class="fw-700 text-blue">R$ {{ i.preco|floatformat:2 }}</div>
+        </div>
+        <div class="col-6" style="padding:4px">
+          <div class="stat-mini">Quantidade</div>
+          <div class="fw-700" id="qtd-{{ i.id }}">{{ i.quantidade }} {{ i.unidade }}</div>
+        </div>
+        <div class="col-6" style="padding:4px">
+          <div class="stat-mini">Margem</div>
+          <div class="fw-700 {% if i.margem and i.margem >= 0 %}text-green{% else %}text-red{% endif %}" id="margem-{{ i.id }}">
+            {% if i.margem %}{{ i.margem }}%{% else %}—{% endif %}
+          </div>
+        </div>
+        <div class="col-12" style="padding:4px">
+          <div class="stat-mini">Valor total estoque</div>
+          <div class="fw-700 text-green" id="total-{{ i.id }}">R$ {{ i.valor_total|floatformat:2 }}</div>
+          {% if i.margem %}
+          <div class="bar-wrap">
+            <div class="bar-fill {% if i.margem < 0 %}neg{% endif %}" id="bar-{{ i.id }}" style="width:{{ i.margem|floatformat:0 }}%;max-width:100%"></div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="insumo-card-footer">
+      <button class="btn-repor" onclick="abrirRepor({{ i.id }},'{{ i.nome|escapejs }}','{{ i.unidade }}',{{ i.quantidade }})">
+        <i class="bi bi-plus-circle-fill"></i> Repor estoque
+      </button>
+      <button class="btn btn-ghost btn-icon" onclick="excluirInsumo({{ i.id }})" title="Excluir">
+        <i class="bi bi-trash3" style="color:var(--danger)"></i>
+      </button>
+    </div>
+  </div>
+</div>
+{% empty %}
+<div class="col-12" id="emptyState">
+  <div class="empty-state"><i class="bi bi-box-seam"></i><p>Nenhum insumo cadastrado.<br>Clique em <strong>Novo Insumo</strong> para começar.</p></div>
+</div>
+{% endfor %}
+</div>
+
+<!-- Modal Novo Insumo -->
+<div class="modal-overlay" id="modalInsumo">
+  <div class="modal-box">
+    <span class="modal-handle"></span>
+    <button class="modal-close" onclick="closeModal('modalInsumo')"><i class="bi bi-x-lg"></i></button>
+    <div class="modal-title">📦 Novo Insumo</div>
+    <div id="alertInsumo"></div>
+    <div style="background:var(--blue-l);border-radius:10px;padding:10px 14px;font-size:12px;color:var(--blue);font-weight:600;margin-bottom:16px">
+      <i class="bi bi-info-circle-fill"></i> Mesmo nome + preço = estoque somado automaticamente
+    </div>
+    <div class="form-group">
+      <label class="form-label">Nome do insumo *</label>
+      <input type="text" id="iNome" class="form-control" placeholder="Ex: Farinha de trigo">
+    </div>
+    <div class="row" style="margin:-6px">
+      <div class="col-6" style="padding:6px">
+        <div class="form-group">
+          <label class="form-label">Custo (R$) *</label>
+          <input type="number" id="iCusto" class="form-control" placeholder="0,00" step="0.01" min="0" oninput="calcMargem()" inputmode="decimal">
+        </div>
+      </div>
+      <div class="col-6" style="padding:6px">
+        <div class="form-group">
+          <label class="form-label">Preço venda (R$) *</label>
+          <input type="number" id="iPreco" class="form-control" placeholder="0,00" step="0.01" min="0" oninput="calcMargem()" inputmode="decimal">
+        </div>
+      </div>
+    </div>
+    <div id="margemPreview" style="display:none" class="margem-preview mb-12">
+      <div class="d-flex justify-between align-center">
+        <span class="text-muted" style="font-size:13px">Margem de lucro</span>
+        <span class="fw-800" style="font-size:16px" id="margemVal"></span>
+      </div>
+      <div class="bar-wrap mt-8"><div id="margemBar" class="bar-fill" style="width:0%"></div></div>
+      <div id="margemAviso" style="display:none;font-size:12px;color:var(--danger);font-weight:700;margin-top:6px"><i class="bi bi-exclamation-triangle-fill"></i> Preço abaixo do custo!</div>
+    </div>
+    <div class="row" style="margin:-6px">
+      <div class="col-6" style="padding:6px">
+        <div class="form-group">
+          <label class="form-label">Quantidade *</label>
+          <input type="number" id="iQtd" class="form-control" placeholder="0" step="0.01" min="0" inputmode="decimal">
+        </div>
+      </div>
+      <div class="col-6" style="padding:6px">
+        <div class="form-group">
+          <label class="form-label">Unidade</label>
+          <select id="iUnidade" class="form-control">
+            <option value="un">Unidade (un)</option>
+            <option value="kg">Quilograma (kg)</option>
+            <option value="g">Grama (g)</option>
+            <option value="L">Litro (L)</option>
+            <option value="ml">Mililitro (ml)</option>
+            <option value="cx">Caixa (cx)</option>
+            <option value="pç">Peça (pç)</option>
+            <option value="m">Metro (m)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <p class="text-xs text-muted mb-16"><i class="bi bi-clock"></i> Data e hora registrados automaticamente</p>
+    <button class="btn btn-primary w-100" style="justify-content:center;height:48px" onclick="salvarInsumo()" id="btnSalvar">
+      <i class="bi bi-check-lg"></i> Salvar Insumo
+    </button>
+  </div>
+</div>
+
+<!-- Modal Repor Estoque -->
+<div class="modal-overlay" id="modalRepor">
+  <div class="modal-box" style="max-width:380px">
+    <span class="modal-handle"></span>
+    <button class="modal-close" onclick="closeModal('modalRepor')"><i class="bi bi-x-lg"></i></button>
+    <div class="modal-title">➕ Repor Estoque</div>
+    <div style="text-align:center;margin-bottom:20px">
+      <div class="fw-800" style="font-size:17px" id="reporNome">—</div>
+      <div class="text-xs text-muted mt-4">Estoque atual: <strong id="reporAtual">—</strong></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" style="text-align:center;display:block">Quantidade a adicionar</label>
+      <div class="qty-stepper">
+        <button type="button" onclick="stepQty(-1)">−</button>
+        <input type="number" id="reporQtd" value="1" min="0.01" step="0.01" inputmode="decimal">
+        <button type="button" onclick="stepQty(1)">+</button>
+      </div>
+      <div id="reporUnidade" style="text-align:center;font-size:12px;color:var(--text3);margin-top:6px"></div>
+    </div>
+    <div id="alertRepor"></div>
+    <button class="btn btn-primary w-100" style="justify-content:center;height:48px" onclick="salvarRepor()" id="btnRepor">
+      <i class="bi bi-plus-circle-fill"></i> Adicionar ao estoque
+    </button>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const CSRF = getCsrf();
+let reporId = null;
+
+function filtrar(q) {
+  q = q.toLowerCase();
+  document.querySelectorAll('.insumo-col').forEach(c => {
+    c.style.display = (!q || c.dataset.nome.includes(q)) ? '' : 'none';
+  });
+}
+
+function calcMargem() {
+  const c = parseFloat(document.getElementById('iCusto').value)||0;
+  const p = parseFloat(document.getElementById('iPreco').value)||0;
+  const prev = document.getElementById('margemPreview');
+  if (c > 0 || p > 0) {
+    prev.style.display = 'block';
+    if (c > 0 && p > 0) {
+      const m = ((p-c)/c)*100;
+      const val = document.getElementById('margemVal');
+      val.textContent = m.toFixed(1)+'%';
+      val.style.color = m < 0 ? 'var(--danger)' : 'var(--green)';
+      const bar = document.getElementById('margemBar');
+      bar.style.width = Math.min(Math.max(m,0),100)+'%';
+      bar.className = 'bar-fill' + (m<0?' neg':'');
+      prev.style.borderColor = m<0 ? 'var(--danger)' : 'var(--green)';
+      document.getElementById('margemAviso').style.display = m<0 ? 'block' : 'none';
+    }
+  } else {
+    prev.style.display = 'none';
+  }
+}
+
+async function salvarInsumo() {
+  const nome = document.getElementById('iNome').value.trim();
+  const custo = parseFloat(document.getElementById('iCusto').value)||0;
+  const preco = parseFloat(document.getElementById('iPreco').value)||0;
+  const qtd = parseFloat(document.getElementById('iQtd').value)||0;
+  const unidade = document.getElementById('iUnidade').value;
+  const alertEl = document.getElementById('alertInsumo');
+  if (!nome || preco <= 0 || qtd <= 0) {
+    alertEl.innerHTML = '<div class="alert alert-danger"><i class="bi bi-exclamation-circle-fill"></i> Preencha todos os campos obrigatórios.</div>';
+    return;
+  }
+  if (preco < custo && !confirm(`⚠️ Preço de venda menor que o custo. Deseja salvar assim mesmo?`)) return;
+  alertEl.innerHTML = '';
+  const btn = document.getElementById('btnSalvar');
+  btn.disabled = true; btn.innerHTML = '<i class="bi bi-hourglass"></i> Salvando...';
+  try {
+    const r = await fetch('/insumos/cadastrar/', {method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':CSRF},body:JSON.stringify({nome,preco_custo:custo,preco,quantidade:qtd,unidade})});
+    const d = await r.json();
+    if (d.success) {
+      if (d.merged) {
+        const qtdEl = document.getElementById(`qtd-${d.insumo.id}`);
+        const totalEl = document.getElementById(`total-${d.insumo.id}`);
+        if (qtdEl) qtdEl.textContent = `${d.insumo.quantidade} ${d.insumo.unidade}`;
+        if (totalEl) totalEl.textContent = `R$ ${parseFloat(d.insumo.valor_total).toFixed(2)}`;
+        atualizarBadge(d.insumo.id, d.insumo.quantidade);
+        closeModal('modalInsumo');
+        showToast(`📦 Estoque somado! ${d.insumo.nome} agora tem ${d.insumo.quantidade} ${d.insumo.unidade}.`);
+      } else {
+        const i = d.insumo;
+        const bw = i.margem ? Math.min(Math.max(i.margem,0),100) : 0;
+        const bclass = i.margem && i.margem >= 0 ? '' : ' neg';
+        const eqtd = i.quantidade <= 0 ? 'estoque-zero Sem estoque' : i.quantidade < 5 ? 'estoque-baixo Estoque baixo' : 'estoque-ok Em estoque';
+        const [ecls, etxt] = eqtd.split(' ');
+        document.getElementById('emptyState')?.remove();
+        document.getElementById('grid').insertAdjacentHTML('afterbegin', `
+          <div class="col-12 col-sm-6 col-lg-4 insumo-col" id="ci-${i.id}" data-nome="${escapeHTML(i.nome.toLowerCase())}">
+            <div class="insumo-card">
+              <div class="insumo-card-body">
+                <div class="d-flex justify-between align-center mb-12">
+                  <div class="flex-1 min-w-0">
+                    <div class="fw-800 truncate" style="font-size:15px">${escapeHTML(i.nome)}</div>
+                    <div class="text-xs text-muted mt-4">${i.data_hora}</div>
+                  </div>
+                  <span class="badge ${ecls} ms-auto" id="badge-${i.id}">${etxt}</span>
+                </div>
+                <div class="row" style="margin:-4px">
+                  <div class="col-6" style="padding:4px"><div class="stat-mini">Custo unit.</div><div class="fw-700 text-red">R$ ${parseFloat(i.preco_custo).toFixed(2)}</div></div>
+                  <div class="col-6" style="padding:4px"><div class="stat-mini">Preço venda</div><div class="fw-700 text-blue">R$ ${parseFloat(i.preco).toFixed(2)}</div></div>
+                  <div class="col-6" style="padding:4px"><div class="stat-mini">Quantidade</div><div class="fw-700" id="qtd-${i.id}">${i.quantidade} ${i.unidade}</div></div>
+                  <div class="col-6" style="padding:4px"><div class="stat-mini">Margem</div><div class="fw-700 ${i.margem>=0?'text-green':'text-red'}" id="margem-${i.id}">${i.margem!==null?i.margem+'%':'—'}</div></div>
+                  <div class="col-12" style="padding:4px">
+                    <div class="stat-mini">Valor total estoque</div>
+                    <div class="fw-700 text-green" id="total-${i.id}">R$ ${parseFloat(i.valor_total).toFixed(2)}</div>
+                    <div class="bar-wrap"><div class="bar-fill${bclass}" id="bar-${i.id}" style="width:${bw}%"></div></div>
+                  </div>
+                </div>
+              </div>
+              <div class="insumo-card-footer">
+                <button class="btn-repor" onclick="abrirRepor(${i.id},'${escapeHTML(i.nome).replace(/'/g,"\\'")}','${i.unidade}',${i.quantidade})">
+                  <i class="bi bi-plus-circle-fill"></i> Repor estoque
+                </button>
+                <button class="btn btn-ghost btn-icon" onclick="excluirInsumo(${i.id})"><i class="bi bi-trash3" style="color:var(--danger)"></i></button>
+              </div>
+            </div>
+          </div>`);
+        closeModal('modalInsumo');
+        showToast('✅ Insumo cadastrado!');
+      }
+      document.getElementById('iNome').value=''; document.getElementById('iCusto').value='';
+      document.getElementById('iPreco').value=''; document.getElementById('iQtd').value='';
+      document.getElementById('margemPreview').style.display='none';
+    } else {
+      alertEl.innerHTML = `<div class="alert alert-danger"><i class="bi bi-exclamation-circle-fill"></i> ${d.error}</div>`;
+    }
+  } catch(e) {
+    alertEl.innerHTML = '<div class="alert alert-danger"><i class="bi bi-exclamation-circle-fill"></i> Erro ao salvar.</div>';
+  }
+  btn.disabled=false; btn.innerHTML='<i class="bi bi-check-lg"></i> Salvar Insumo';
+}
+
+function atualizarBadge(id, qtd) {
+  const b = document.getElementById(`badge-${id}`);
+  if (!b) return;
+  if (qtd <= 0) { b.className='badge estoque-zero ms-auto'; b.textContent='Sem estoque'; }
+  else if (qtd < 5) { b.className='badge estoque-baixo ms-auto'; b.textContent='Estoque baixo'; }
+  else { b.className='badge estoque-ok ms-auto'; b.textContent='Em estoque'; }
+}
+
+function abrirRepor(id, nome, unidade, qtd) {
+  reporId = id;
+  document.getElementById('reporNome').textContent = nome;
+  document.getElementById('reporAtual').textContent = `${qtd} ${unidade}`;
+  document.getElementById('reporUnidade').textContent = `Unidade: ${unidade}`;
+  document.getElementById('reporQtd').value = 1;
+  document.getElementById('alertRepor').innerHTML = '';
+  openModal('modalRepor');
+  setTimeout(()=>document.getElementById('reporQtd').focus(), 300);
+}
+function stepQty(d) {
+  const el = document.getElementById('reporQtd');
+  el.value = Math.max(0.01, (parseFloat(el.value)||0)+d).toFixed(2);
+}
+async function salvarRepor() {
+  if (!reporId) return;
+  const qtd = parseFloat(document.getElementById('reporQtd').value)||0;
+  if (qtd <= 0) { document.getElementById('alertRepor').innerHTML='<div class="alert alert-danger"><i class="bi bi-exclamation-circle-fill"></i> Informe a quantidade.</div>'; return; }
+  const btn = document.getElementById('btnRepor');
+  btn.disabled=true; btn.innerHTML='<i class="bi bi-hourglass"></i> Salvando...';
+  try {
+    const r = await fetch(`/insumos/${reporId}/aumentar/`, {method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':CSRF},body:JSON.stringify({quantidade:qtd})});
+    const d = await r.json();
+    if (d.success) {
+      const i = d.insumo;
+      const qtdEl = document.getElementById(`qtd-${i.id}`);
+      const totalEl = document.getElementById(`total-${i.id}`);
+      const barEl = document.getElementById(`bar-${i.id}`);
+      const unidade = document.getElementById('reporUnidade').textContent.replace('Unidade: ','');
+      if (qtdEl) qtdEl.textContent = `${i.quantidade} ${unidade}`;
+      if (totalEl) totalEl.textContent = `R$ ${parseFloat(i.valor_total).toFixed(2)}`;
+      if (barEl && i.margem !== null) barEl.style.width = Math.min(Math.max(i.margem,0),100)+'%';
+      atualizarBadge(i.id, i.quantidade);
+      closeModal('modalRepor');
+      showToast(`✅ Estoque atualizado! +${qtd} ${unidade}`);
+    }
+  } catch(e) {}
+  btn.disabled=false; btn.innerHTML='<i class="bi bi-plus-circle-fill"></i> Adicionar ao estoque';
+}
+async function excluirInsumo(id) {
+  if (!confirm('Remover este insumo do estoque?')) return;
+  const r = await fetch(`/insumos/${id}/excluir/`, {method:'POST',headers:{'X-CSRFToken':CSRF}});
+  const d = await r.json();
+  if (d.success) {
+    document.getElementById(`ci-${id}`)?.remove();
+    showToast('Insumo removido.');
+    if (!document.querySelector('.insumo-col'))
+      document.getElementById('grid').innerHTML = '<div class="col-12" id="emptyState"><div class="empty-state"><i class="bi bi-box-seam"></i><p>Nenhum insumo cadastrado.</p></div></div>';
+  }
+}
+async function confirmarExcluirTodos() {
+  if (!confirm('⚠️ Remover TODOS os insumos?')) return;
+  const r = await fetch('/insumos/excluir-todos/', {method:'POST',headers:{'X-CSRFToken':CSRF}});
+  const d = await r.json();
+  if (d.success) {
+    document.getElementById('grid').innerHTML = '<div class="col-12" id="emptyState"><div class="empty-state"><i class="bi bi-box-seam"></i><p>Nenhum insumo cadastrado.</p></div></div>';
+    showToast(`${d.count} insumo(s) removido(s).`, 'error');
+  }
+}
+document.getElementById('reporQtd').addEventListener('keydown', e => { if (e.key==='Enter') salvarRepor(); });
+document.getElementById('iNome').addEventListener('keydown', e => { if (e.key==='Enter') document.getElementById('iCusto').focus(); });
+</script>
+{% endblock %}

@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="description" content="Crie sua conta MAVERICK GEAR — Cadastre-se e explore o melhor do estilo rock.">
+    <meta name="theme-color" content="#c80018">
+    <title>Criar Conta — MAVERICK GEAR</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@400;700&display=swap');
+
+        :root {
+            --crimson: #c80018;
+            --darker: #030303;
+            --card-bg: #0d0d0d;
+            --text: #ffffff;
+            --muted: #888894;
+            --success: #00c853;
+            --font-d: 'Anton', sans-serif;
+            --font-b: 'Barlow Condensed', sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: crosshair; }
+
+        body {
+            background: var(--darker);
+            color: var(--text);
+            font-family: var(--font-b);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        .visual-side {
+            width: 60%;
+            position: relative;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        #canvas-particles {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .visual-overlay {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .brand-logo {
+            font-family: var(--font-d);
+            font-size: clamp(5rem, 10vw, 9rem);
+            letter-spacing: 20px;
+            color: transparent;
+            -webkit-text-stroke: 1px rgba(255,255,255,0.8);
+            animation: glowPulse 4s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { filter: drop-shadow(0 0 5px var(--crimson)); opacity: 0.8; }
+            50% { filter: drop-shadow(0 0 30px var(--crimson)); opacity: 1; -webkit-text-stroke: 1px #fff; }
+        }
+
+        .login-side {
+            width: 40%;
+            background: var(--card-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            border-left: 1px solid #1a1a1a;
+            position: relative;
+            z-index: 20;
+            overflow-y: auto;
+        }
+
+        .login-container { width: 100%; max-width: 360px; padding: 20px 0; }
+
+        .login-header h2 {
+            font-family: var(--font-d);
+            font-size: 3rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            line-height: 0.9;
+            margin-bottom: 10px;
+            color: var(--text);
+        }
+
+        .login-header p {
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-size: 0.8rem;
+            margin-bottom: 20px;
+        }
+
+        /* ── ALERTAS DJANGO ── */
+        .django-messages {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            font-family: var(--font-b);
+            font-weight: 700;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border-left: 3px solid;
+            clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+            animation: alertSlide 0.3s ease;
+        }
+
+        @keyframes alertSlide {
+            from { opacity: 0; transform: translateX(10px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        .alert-error   { background: rgba(200,0,24,.12); border-color: var(--crimson); color: #ff6b6b; }
+        .alert-success { background: rgba(0,200,83,.08); border-color: var(--success);  color: var(--success); }
+
+        /* ── FIELDS STACK ── */
+        .fields-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        /* ── FORM GROUP ── */
+        .form-group { position: relative; }
+
+        .form-group label {
+            display: block;
+            color: var(--crimson);
+            font-weight: 700;
+            letter-spacing: 2px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            transition: color 0.3s;
+        }
+
+        .form-group.valid   label { color: var(--success); }
+        .form-group.invalid label { color: #ff4444; }
+
+        .input-wrap { position: relative; }
+
+        .form-group input {
+            width: 100%;
+            background: #000;
+            border: 1px solid #222;
+            padding: 12px 44px 12px 15px;
+            color: #fff;
+            font-family: var(--font-b);
+            font-size: 0.95rem;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--crimson);
+            box-shadow: 0 0 20px rgba(200, 0, 24, 0.15);
+        }
+
+        .form-group.valid   input { border-color: var(--success); box-shadow: 0 0 12px rgba(0,200,83,.1); }
+        .form-group.invalid input { border-color: #ff4444;        box-shadow: 0 0 12px rgba(255,68,68,.1); }
+
+        /* ícone de status */
+        .status-icon {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.25s;
+            pointer-events: none;
+        }
+        .form-group.valid   .status-icon { opacity: 1; color: var(--success); }
+        .form-group.invalid .status-icon { opacity: 1; color: #ff4444; }
+
+        /* spinner de verificação */
+        .checking-spinner {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 13px;
+            height: 13px;
+            border: 2px solid rgba(200,0,24,0.2);
+            border-top-color: var(--crimson);
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            display: none;
+        }
+        @keyframes spin { to { transform: translateY(-50%) rotate(360deg); } }
+
+        /* ── ÁREA DE FEEDBACK ── */
+        .field-feedback {
+            min-height: 25px;
+            padding-top: 6px;
+            padding-bottom: 6px;
+        }
+
+        /* mensagem de erro inline */
+        .field-error {
+            font-size: 0.68rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #ff4444;
+            line-height: 1.45;
+            display: none;
+        }
+        .form-group.invalid .field-error { display: block; }
+
+        /* preview do username (fica dentro do field-feedback do nome) */
+        .username-preview {
+            font-size: 0.68rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--muted);
+            display: none;
+        }
+        .form-group.valid .username-preview { display: block; }
+        .username-preview span { color: var(--crimson); }
+
+        /* barra de força da senha */
+        .password-strength { display: none; }
+        .form-group.valid   .password-strength,
+        .form-group.invalid .password-strength { display: block; }
+
+        .strength-bar {
+            height: 3px;
+            background: #1a1a1a;
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 5px;
+        }
+        .strength-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 2px;
+            transition: width 0.4s, background 0.4s;
+        }
+        .strength-label {
+            font-size: 0.65rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 18px;
+            background: var(--crimson);
+            color: #fff;
+            border: none;
+            font-family: var(--font-b);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            cursor: pointer;
+            transition: all 0.4s;
+            margin-top: 8px;
+            clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-login:hover:not(:disabled) {
+            background: #fff;
+            color: var(--crimson);
+            transform: translateY(-3px);
+        }
+
+        .btn-login:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .login-footer {
+            margin-top: 28px;
+            text-align: center;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .login-footer a { color: var(--muted); text-decoration: none; transition: 0.3s; }
+        .login-footer a span { color: var(--crimson); font-weight: 700; }
+        .login-footer a:hover { color: var(--text); }
+
+        .login-side::-webkit-scrollbar { width: 3px; }
+        .login-side::-webkit-scrollbar-track { background: var(--darker); }
+        .login-side::-webkit-scrollbar-thumb { background: var(--crimson); }
+
+        @media (max-width: 1024px) {
+            .visual-side { display: none; }
+            .login-side { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<section class="visual-side">
+    <canvas id="canvas-particles"></canvas>
+    <div class="visual-overlay">
+        <h1 class="brand-logo">MAVERICK</h1>
+    </div>
+</section>
+
+<section class="login-side">
+    <div class="login-container">
+
+        <div class="login-header">
+            <h2>SIGN UP</h2>
+            <p>// NOVO RECRUTA //</p>
+        </div>
+
+        {% if messages %}
+        <div class="django-messages">
+            {% for msg in messages %}
+                <div class="alert alert-{{ msg.tags }}">{{ msg }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="POST" action="{% url 'cadastro' %}" id="cadastroForm" novalidate>
+            {% csrf_token %}
+
+            <div class="fields-stack">
+
+                <div class="form-group" id="group-nome">
+                    <label for="nome">Nome Completo</label>
+                    <div class="input-wrap">
+                        <input
+                            type="text"
+                            id="nome"
+                            name="nome"
+                            placeholder="COMO DEVEMOS TE CHAMAR?"
+                            value="{{ request.POST.nome }}"
+                            autocomplete="name"
+                            required
+                        >
+                        <span class="status-icon" id="icon-nome"></span>
+                    </div>
+                    <div class="field-feedback">
+                        <div class="field-error" id="error-nome"></div>
+                        <div class="username-preview" id="preview-username"></div>
+                    </div>
+                </div>
+
+                <div class="form-group" id="group-email">
+                    <label for="email">Endereço de Email</label>
+                    <div class="input-wrap">
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="EX: NOME@EMAIL.COM"
+                            value="{{ request.POST.email }}"
+                            autocomplete="email"
+                            required
+                        >
+                        <span class="status-icon" id="icon-email"></span>
+                        <div class="checking-spinner" id="spinner-email"></div>
+                    </div>
+                    <div class="field-feedback">
+                        <div class="field-error" id="error-email"></div>
+                    </div>
+                </div>
+
+                <div class="form-group" id="group-password1">
+                    <label for="password1">Senha de Acesso</label>
+                    <div class="input-wrap">
+                        <input
+                            type="password"
+                            id="password1"
+                            name="password1"
+                            placeholder="MÍNIMO 8 CARACTERES"
+                            autocomplete="new-password"
+                            required
+                        >
+                        <span class="status-icon" id="icon-password1"></span>
+                    </div>
+                    <div class="field-feedback">
+                        <div class="field-error" id="error-password1"></div>
+                        <div class="password-strength" id="strengthBox">
+                            <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+                            <div class="strength-label" id="strengthLabel"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group" id="group-password2">
+                    <label for="password2">Confirmar Senha</label>
+                    <div class="input-wrap">
+                        <input
+                            type="password"
+                            id="password2"
+                            name="password2"
+                            placeholder="REPITA A SENHA"
+                            autocomplete="new-password"
+                            required
+                        >
+                        <span class="status-icon" id="icon-password2"></span>
+                    </div>
+                    <div class="field-feedback">
+                        <div class="field-error" id="error-password2"></div>
+                    </div>
+                </div>
+
+            </div><!-- /fields-stack -->
+
+            <button type="submit" class="btn-login" id="btnSubmit" disabled>CRIAR CONTA</button>
+        </form>
+
+        <div class="login-footer">
+            <a href="{% url 'login' %}">JÁ TEM UMA CONTA? <span>FAÇA LOGIN</span></a>
+        </div>
+
+    </div>
+</section>
+
+<script>
+/* ── HELPERS ── */
+function getCookie(name) { let cv=null; if(document.cookie&&document.cookie!==''){document.cookie.split(';').forEach(c=>{c=c.trim();if(c.startsWith(name+'='))cv=decodeURIComponent(c.slice(name.length+1));}); } return cv; }
+
+/* ── FIELDS ── */
+const fields = {
+    nome:      { el: document.getElementById('nome'),      group: document.getElementById('group-nome'),      icon: document.getElementById('icon-nome'),      err: document.getElementById('error-nome') },
+    email:     { el: document.getElementById('email'),     group: document.getElementById('group-email'),     icon: document.getElementById('icon-email'),     err: document.getElementById('error-email'), spinner: document.getElementById('spinner-email') },
+    password1: { el: document.getElementById('password1'), group: document.getElementById('group-password1'), icon: document.getElementById('icon-password1'), err: document.getElementById('error-password1') },
+    password2: { el: document.getElementById('password2'), group: document.getElementById('group-password2'), icon: document.getElementById('icon-password2'), err: document.getElementById('error-password2') },
+};
+
+const btnSubmit       = document.getElementById('btnSubmit');
+const previewUsername = document.getElementById('preview-username');
+const strengthBox     = document.getElementById('strengthBox');
+const strengthFill    = document.getElementById('strengthFill');
+const strengthLabel   = document.getElementById('strengthLabel');
+
+function setValid(k)    { const f=fields[k]; f.group.className='form-group valid';   f.icon.style.display=''; f.icon.textContent='✓'; f.err.textContent=''; if(f.spinner)f.spinner.style.display='none'; }
+function setInvalid(k,m){ const f=fields[k]; f.group.className='form-group invalid'; f.icon.style.display=''; f.icon.textContent='✕'; f.err.textContent=m; if(f.spinner)f.spinner.style.display='none'; }
+function setNeutral(k)  { const f=fields[k]; f.group.className='form-group';          f.icon.textContent=''; f.err.textContent=''; if(f.spinner)f.spinner.style.display='none'; }
+function setChecking(k) { const f=fields[k]; f.group.className='form-group';          f.icon.textContent=''; f.err.textContent=''; if(f.spinner){f.icon.style.display='none';f.spinner.style.display='block';} }
+
+function gerarUsernamePreview(nome) {
+    const acentos = { á:'a',à:'a',ã:'a',â:'a',ä:'a',é:'e',è:'e',ê:'e',ë:'e',í:'i',ì:'i',î:'i',ï:'i',ó:'o',ò:'o',õ:'o',ô:'o',ö:'o',ú:'u',ù:'u',û:'u',ü:'u',ý:'y',ÿ:'y',ç:'c',ñ:'n' };
+    return nome.toLowerCase()
+               .replace(/[áàãâäéèêëíìîïóòõôöúùûüýÿçñ]/g, c => acentos[c] || c)
+               .replace(/\s+/g, '')
+               .replace(/[^a-z0-9_]/g, '');
+}
+
+/* ── VALIDADORES ── */
+function validateNome() {
+    const val = fields.nome.el.value.trim();
+    if (!val)            { setNeutral('nome'); previewUsername.textContent=''; return false; }
+    if (val.length < 3)  { setInvalid('nome','Nome muito curto — mínimo 3 caracteres'); previewUsername.textContent=''; return false; }
+    if (!/\s/.test(val)) { setInvalid('nome','Informe nome e sobrenome'); previewUsername.textContent=''; return false; }
+    const preview = gerarUsernamePreview(val.replace(/\s+/g,''));
+    previewUsername.innerHTML = preview ? `Seu usuário será: <span>/${preview}/</span>` : '';
+    setValid('nome');
+    return true;
+}
+
+/* ── EMAIL COM VERIFICAÇÃO AJAX ── */
+let emailTimer = null;
+let emailValid = false;
+
+async function checkEmailExists(email) {
+    try {
+        const resp = await fetch('/api/check-email/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+            body: JSON.stringify({ email }),
+        });
+        if (!resp.ok) return null;
+        const data = await resp.json();
+        return data.exists;
+    } catch { return null; }
+}
+
+function validateEmail() {
+    const val = fields.email.el.value.trim();
+    emailValid = false;
+    if (!val) { setNeutral('email'); updateSubmit(); return false; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) { setInvalid('email','Formato inválido — ex: nome@dominio.com'); updateSubmit(); return false; }
+
+    clearTimeout(emailTimer);
+    setChecking('email');
+    emailTimer = setTimeout(async () => {
+        const exists = await checkEmailExists(val);
+        if (exists === null) { setNeutral('email'); updateSubmit(); return; }
+        if (exists) {
+            setInvalid('email','Este email já está cadastrado');
+            emailValid = false;
+        } else {
+            setValid('email');
+            emailValid = true;
+        }
+        updateSubmit();
+    }, 600);
+    return false; // defer to async
+}
+
+function calcStrength(pwd) {
+    let s=0;
+    if(pwd.length>=8)           s++;
+    if(pwd.length>=12)          s++;
+    if(/[A-Z]/.test(pwd))       s++;
+    if(/[0-9]/.test(pwd))       s++;
+    if(/[^A-Za-z0-9]/.test(pwd))s++;
+    return s;
+}
+
+function validatePassword1() {
+    const val = fields.password1.el.value;
+    if(!val){ setNeutral('password1'); strengthBox.style.display='none'; if(fields.password2.el.value)validatePassword2(); return false; }
+    strengthBox.style.display='block';
+    const score=calcStrength(val);
+    const pct=(score/5)*100;
+    const cores=['#e53935','#f4511e','#ffa000','#7cb342','#00c853'];
+    const labels=['MUITO FRACA','FRACA','MÉDIA','BOA','FORTE'];
+    strengthFill.style.width=pct+'%'; strengthFill.style.background=cores[score-1]||'#333'; strengthLabel.textContent=labels[score-1]||'';
+    if(val.length<8){ setInvalid('password1','Muito curta — use pelo menos 8 caracteres'); if(fields.password2.el.value)validatePassword2(); return false; }
+    setValid('password1');
+    if(fields.password2.el.value)validatePassword2();
+    return true;
+}
+
+function validatePassword2() {
+    const val=fields.password2.el.value, pwd1=fields.password1.el.value;
+    if(!val){ setNeutral('password2'); return false; }
+    if(val!==pwd1){ setInvalid('password2','As senhas não coincidem — verifique e tente novamente'); return false; }
+    setValid('password2');
+    return true;
+}
+
+function updateSubmit() {
+    const ok = fields.nome.group.classList.contains('valid')
+             && fields.email.group.classList.contains('valid')
+             && emailValid
+             && fields.password1.group.classList.contains('valid')
+             && fields.password2.group.classList.contains('valid');
+    btnSubmit.disabled = !ok;
+}
+
+/* ── EVENTOS ── */
+fields.nome.el.addEventListener('input', () => { validateNome(); updateSubmit(); });
+fields.nome.el.addEventListener('blur',  () => { validateNome(); updateSubmit(); });
+
+fields.email.el.addEventListener('input', validateEmail);
+fields.email.el.addEventListener('blur',  validateEmail);
+
+fields.password1.el.addEventListener('input', () => { validatePassword1(); updateSubmit(); });
+fields.password1.el.addEventListener('blur',  () => { validatePassword1(); updateSubmit(); });
+
+fields.password2.el.addEventListener('input', () => { validatePassword2(); updateSubmit(); });
+fields.password2.el.addEventListener('blur',  () => { validatePassword2(); updateSubmit(); });
+
+document.getElementById('cadastroForm').addEventListener('submit', e => {
+    const ok = fields.nome.group.classList.contains('valid')
+             && fields.email.group.classList.contains('valid')
+             && emailValid
+             && validatePassword1()
+             && validatePassword2();
+    if(!ok){
+        e.preventDefault();
+        for(const key of ['nome','email','password1','password2']){
+            if(fields[key].group.classList.contains('invalid')){ fields[key].el.focus(); break; }
+        }
+    }
+});
+
+/* ── PARTÍCULAS ── */
+const canvas = document.getElementById('canvas-particles');
+const ctx    = canvas.getContext('2d');
+let particles = [];
+
+function resize() { canvas.width=window.innerWidth*0.6; canvas.height=window.innerHeight; }
+window.addEventListener('resize', resize); resize();
+
+class Particle {
+    constructor() { this.x=Math.random()*canvas.width; this.y=Math.random()*canvas.height; this.vx=(Math.random()-0.5)*0.5; this.vy=(Math.random()-0.5)*0.5; this.radius=Math.random()*2; }
+    update() { this.x+=this.vx; this.y+=this.vy; if(this.x<0||this.x>canvas.width)this.vx*=-1; if(this.y<0||this.y>canvas.height)this.vy*=-1; }
+    draw() { ctx.beginPath(); ctx.arc(this.x,this.y,this.radius,0,Math.PI*2); ctx.fillStyle='rgba(200,0,24,0.8)'; ctx.fill(); }
+}
+
+function init() { particles=[]; for(let i=0;i<100;i++)particles.push(new Particle()); }
+
+function animate() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    for(let i=0;i<particles.length;i++){
+        for(let j=i;j<particles.length;j++){
+            const dx=particles[i].x-particles[j].x, dy=particles[i].y-particles[j].y, dist=Math.sqrt(dx*dx+dy*dy);
+            if(dist<150){ ctx.strokeStyle=`rgba(200,0,24,${1-dist/150})`; ctx.lineWidth=0.5; ctx.beginPath(); ctx.moveTo(particles[i].x,particles[i].y); ctx.lineTo(particles[j].x,particles[j].y); ctx.stroke(); }
+        }
+        particles[i].update(); particles[i].draw();
+    }
+    requestAnimationFrame(animate);
+}
+init(); animate();
+</script>
+</body>
+</html>

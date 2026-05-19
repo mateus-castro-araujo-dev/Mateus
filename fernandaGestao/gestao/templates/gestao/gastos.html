@@ -1,0 +1,200 @@
+{% extends 'gestao/base.html' %}
+{% block title %}Gastos — Fernanda Gestão{% endblock %}
+{% block topbar_title %}Gastos{% endblock %}
+{% block extra_css %}
+<style>
+.gasto-card {
+  background:var(--white); border-radius:var(--radius); border:1px solid var(--border);
+  box-shadow:var(--shadow); overflow:hidden; height:100%; display:flex; flex-direction:column;
+  transition:transform .2s, box-shadow .2s;
+}
+.gasto-card:hover { transform:translateY(-2px); box-shadow:var(--shadow-md); }
+.gasto-card-body { padding:16px; flex:1; }
+.gasto-card-footer { padding:10px 14px; border-top:1px solid var(--border); background:var(--bg); display:flex; align-items:center; justify-content:space-between; }
+.cat-btn {
+  padding:9px 14px; border-radius:10px; border:1.5px solid var(--border);
+  background:var(--white); color:var(--text2); font-size:13px; font-weight:700;
+  font-family:inherit; cursor:pointer; display:inline-flex; align-items:center;
+  gap:6px; transition:all .15s; white-space:nowrap;
+}
+.cat-btn:hover, .cat-btn.selected { border-color:var(--primary); background:var(--primary-l); color:var(--primary); }
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="d-flex align-center justify-between flex-wrap gap-12 mb-16">
+    <div>
+      <h1 class="page-title">Gastos</h1>
+      <p class="page-sub">Controle suas despesas e custos</p>
+    </div>
+    <div class="d-flex gap-8 flex-wrap">
+      {% if gastos %}<button class="btn btn-outline-danger btn-sm" onclick="excluirTodos()"><i class="bi bi-trash3-fill"></i> Excluir todos</button>{% endif %}
+      <button class="btn btn-primary" onclick="openModal('modalGasto')"><i class="bi bi-plus-lg"></i> Novo Gasto</button>
+    </div>
+  </div>
+  {% if gastos %}
+  <div class="stat-card mb-24" style="max-width:320px">
+    <div class="stat-icon red"><i class="bi bi-receipt"></i></div>
+    <div>
+      <div class="stat-value text-red" style="font-size:18px">R$ <span id="totalHeader">{% with total=0 %}{% for g in gastos %}{% with total=total|add:g.valor %}{% endwith %}{% endfor %}0{% endwith %}</span></div>
+      <div class="stat-label">Total em gastos</div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<div class="row" id="grid">
+{% for g in gastos %}
+<div class="col-12 col-sm-6 col-lg-4" id="cg-{{ g.id }}" data-valor="{{ g.valor }}">
+  <div class="gasto-card">
+    <div class="gasto-card-body">
+      <div class="d-flex justify-between align-center mb-8">
+        <div class="flex-1 min-w-0">
+          <div class="fw-800 truncate" style="font-size:15px">{{ g.descricao }}</div>
+          <div class="text-xs text-muted mt-4">{{ g.data_hora|date:"d/m/Y H:i" }}</div>
+        </div>
+        <div class="fw-800 text-red nowrap" style="font-size:20px;margin-left:12px">R$ {{ g.valor|floatformat:2 }}</div>
+      </div>
+      {% if g.observacao %}
+      <div style="font-size:12px;color:var(--text2);background:var(--bg);border-radius:8px;padding:8px 10px;margin-top:8px">
+        <i class="bi bi-chat-text" style="margin-right:4px"></i>{{ g.observacao }}
+      </div>
+      {% endif %}
+    </div>
+    <div class="gasto-card-footer">
+      <span class="badge badge-{{ g.categoria }}">{{ g.get_categoria_display }}</span>
+      <button class="btn btn-ghost btn-icon btn-sm" onclick="excluirGasto({{ g.id }})"><i class="bi bi-trash3" style="color:var(--danger)"></i></button>
+    </div>
+  </div>
+</div>
+{% empty %}
+<div class="col-12" id="emptyState">
+  <div class="empty-state"><i class="bi bi-receipt"></i><p>Nenhum gasto cadastrado.<br>Clique em <strong>Novo Gasto</strong> para começar.</p></div>
+</div>
+{% endfor %}
+</div>
+
+<!-- Modal Gasto -->
+<div class="modal-overlay" id="modalGasto">
+  <div class="modal-box">
+    <span class="modal-handle"></span>
+    <button class="modal-close" onclick="closeModal('modalGasto')"><i class="bi bi-x-lg"></i></button>
+    <div class="modal-title">💸 Novo Gasto</div>
+    <div id="alertGasto"></div>
+    <div class="form-group">
+      <label class="form-label">Descrição *</label>
+      <input type="text" id="gDesc" class="form-control" placeholder="Ex: Conta de energia elétrica">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Valor (R$) *</label>
+      <input type="number" id="gValor" class="form-control" placeholder="0,00" step="0.01" min="0"
+        style="font-size:22px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800" inputmode="decimal">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Categoria</label>
+      <div class="d-flex flex-wrap gap-8">
+        <button class="cat-btn selected" data-cat="operacional" onclick="selCat(this)"><i class="bi bi-gear-fill"></i> Operacional</button>
+        <button class="cat-btn" data-cat="material" onclick="selCat(this)"><i class="bi bi-box-fill"></i> Material</button>
+        <button class="cat-btn" data-cat="servico" onclick="selCat(this)"><i class="bi bi-wrench-adjustable"></i> Serviço</button>
+        <button class="cat-btn" data-cat="pessoal" onclick="selCat(this)"><i class="bi bi-person-fill"></i> Pessoal</button>
+        <button class="cat-btn" data-cat="outro" onclick="selCat(this)"><i class="bi bi-three-dots"></i> Outro</button>
+      </div>
+      <input type="hidden" id="gCat" value="operacional">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Observação</label>
+      <textarea id="gObs" class="form-control" rows="2" placeholder="Detalhes opcionais..." style="resize:none"></textarea>
+    </div>
+    <p class="text-xs text-muted mb-16"><i class="bi bi-clock"></i> Data e hora registrados automaticamente</p>
+    <button class="btn btn-primary w-100" style="justify-content:center;height:48px;font-size:16px" onclick="salvarGasto()" id="btnGasto">
+      <i class="bi bi-check-lg"></i> Salvar Gasto
+    </button>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const CSRF = getCsrf();
+const catLabels = {operacional:'Operacional',material:'Material',servico:'Serviço',pessoal:'Pessoal',outro:'Outro'};
+
+function recalcTotal() {
+  let t = 0;
+  document.querySelectorAll('[id^="cg-"]').forEach(c => t += parseFloat(c.dataset.valor||0));
+  const el = document.getElementById('totalHeader');
+  if (el) el.textContent = t.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+recalcTotal();
+
+function selCat(btn) {
+  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected'); document.getElementById('gCat').value=btn.dataset.cat;
+}
+
+async function salvarGasto() {
+  const desc = document.getElementById('gDesc').value.trim();
+  const valor = parseFloat(document.getElementById('gValor').value)||0;
+  const cat = document.getElementById('gCat').value;
+  const obs = document.getElementById('gObs').value.trim();
+  const alertEl = document.getElementById('alertGasto');
+  if (!desc || valor <= 0) { alertEl.innerHTML='<div class="alert alert-danger"><i class="bi bi-exclamation-circle-fill"></i> Preencha todos os campos obrigatórios.</div>'; return; }
+  alertEl.innerHTML='';
+  const btn = document.getElementById('btnGasto');
+  btn.disabled=true; btn.innerHTML='<i class="bi bi-hourglass"></i> Salvando...';
+  try {
+    const r = await fetch('/gastos/cadastrar/',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':CSRF},body:JSON.stringify({descricao:desc,valor,categoria:cat,observacao:obs})});
+    const d = await r.json();
+    if (d.success) {
+      const g = d.gasto;
+      const obsHtml = g.observacao ? `<div style="font-size:12px;color:var(--text2);background:var(--bg);border-radius:8px;padding:8px 10px;margin-top:8px"><i class="bi bi-chat-text" style="margin-right:4px"></i>${escapeHTML(g.observacao)}</div>` : '';
+      document.getElementById('emptyState')?.remove();
+      document.getElementById('grid').insertAdjacentHTML('afterbegin',`
+        <div class="col-12 col-sm-6 col-lg-4" id="cg-${g.id}" data-valor="${g.valor}">
+          <div class="gasto-card">
+            <div class="gasto-card-body">
+              <div class="d-flex justify-between align-center mb-8">
+                <div class="flex-1 min-w-0">
+                  <div class="fw-800 truncate" style="font-size:15px">${escapeHTML(g.descricao)}</div>
+                  <div class="text-xs text-muted mt-4">${g.data_hora}</div>
+                </div>
+                <div class="fw-800 text-red nowrap" style="font-size:20px;margin-left:12px">R$ ${parseFloat(g.valor).toFixed(2)}</div>
+              </div>
+              ${obsHtml}
+            </div>
+            <div class="gasto-card-footer">
+              <span class="badge badge-${g.categoria_raw}">${g.categoria}</span>
+              <button class="btn btn-ghost btn-icon btn-sm" onclick="excluirGasto(${g.id})"><i class="bi bi-trash3" style="color:var(--danger)"></i></button>
+            </div>
+          </div>
+        </div>`);
+      document.getElementById('gDesc').value=''; document.getElementById('gValor').value=''; document.getElementById('gObs').value='';
+      document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('selected'));
+      document.querySelector('.cat-btn[data-cat="operacional"]').classList.add('selected');
+      document.getElementById('gCat').value='operacional';
+      recalcTotal(); closeModal('modalGasto'); showToast('✅ Gasto cadastrado!');
+    } else { alertEl.innerHTML=`<div class="alert alert-danger"><i class="bi bi-exclamation-circle-fill"></i> ${d.error}</div>`; }
+  } catch(e) { alertEl.innerHTML='<div class="alert alert-danger"><i class="bi bi-exclamation-circle-fill"></i> Erro ao salvar.</div>'; }
+  btn.disabled=false; btn.innerHTML='<i class="bi bi-check-lg"></i> Salvar Gasto';
+}
+
+async function excluirGasto(id) {
+  if (!confirm('Remover este gasto?')) return;
+  const r = await fetch(`/gastos/${id}/excluir/`,{method:'POST',headers:{'X-CSRFToken':CSRF}});
+  const d = await r.json();
+  if (d.success) {
+    document.getElementById(`cg-${id}`)?.remove(); recalcTotal(); showToast('Gasto removido.');
+    if (!document.querySelector('[id^="cg-"]')) document.getElementById('grid').innerHTML='<div class="col-12" id="emptyState"><div class="empty-state"><i class="bi bi-receipt"></i><p>Nenhum gasto cadastrado.</p></div></div>';
+  }
+}
+
+async function excluirTodos() {
+  if (!confirm('⚠️ Remover TODOS os gastos?')) return;
+  const r = await fetch('/gastos/excluir-todos/',{method:'POST',headers:{'X-CSRFToken':CSRF}});
+  const d = await r.json();
+  if (d.success) {
+    document.getElementById('grid').innerHTML='<div class="col-12" id="emptyState"><div class="empty-state"><i class="bi bi-receipt"></i><p>Nenhum gasto cadastrado.</p></div></div>';
+    recalcTotal(); showToast(`${d.count} gasto(s) removido(s).`, 'error');
+  }
+}
+document.getElementById('gDesc').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('gValor').focus(); });
+</script>
+{% endblock %}

@@ -1,0 +1,728 @@
+/* ───────────────────────── Atelier ML — Landing Hero ───────────────────────── */
+
+@import url('https://fonts.googleapis.com/css2?family=Italiana&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap');
+
+:root {
+  /* Palette is rewritten by JS from the active tweak palette */
+  --bg:        #efc1d1;
+  --bg-deep:   #e3a8be;
+  --ink:       #2a1820;
+  --ink-soft:  rgba(42,24,32,.62);
+  --ink-line:  rgba(42,24,32,.18);
+  --mark:      #ffffff;
+  --cream:     #f8f1ec;
+  --gold:      #c9a87a;
+
+  --font-display: 'Italiana', 'Cormorant Garamond', serif;
+  --font-serif:   'Cormorant Garamond', 'Italiana', serif;
+  --font-sans:    'Jost', ui-sans-serif, system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+/* ───────────── Stage ───────────── */
+
+.stage {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Subtle grain + radial vignette for depth */
+.stage::before {
+  content: "";
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 45%, transparent 0%, rgba(0,0,0,.06) 100%),
+    radial-gradient(ellipse 50% 40% at 50% 50%, rgba(255,255,255,.18) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+.stage::after {
+  content: "";
+  position: absolute; inset: 0;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .35 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.5'/></svg>");
+  mix-blend-mode: overlay;
+  opacity: .35;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ───────────── Navigation ───────────── */
+
+.nav {
+  position: relative;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 22px 44px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--ink);
+  font-weight: 400;
+}
+.nav-left, .nav-right {
+  display: flex;
+  gap: 32px;
+  align-items: center;
+}
+.nav-right { justify-self: end; }
+.nav-mark {
+  justify-self: center;
+  font-family: var(--font-display);
+  font-size: 22px;
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-indent: .25em; /* compensate optical centering */
+}
+.nav a, .nav button {
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: default;
+  text-decoration: none;
+  font: inherit;
+  position: relative;
+  opacity: .82;
+  transition: opacity .25s;
+}
+.nav a:hover, .nav button:hover { opacity: 1; }
+.nav a::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0;
+  bottom: -6px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .35s ease;
+}
+.nav a:hover::after { transform: scaleX(1); }
+.nav-icon {
+  width: 14px; height: 14px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1;
+}
+.nav-bag-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.nav-bag-count em {
+  font-style: normal;
+  font-size: 9.5px;
+  opacity: .65;
+}
+
+/* ───────────── Hairlines ───────────── */
+
+.hairline-top, .hairline-bot {
+  position: relative;
+  z-index: 3;
+  height: 1px;
+  background: var(--ink-line);
+  margin: 0 44px;
+}
+
+/* ───────────── Hero ───────────── */
+
+.hero {
+  position: relative;
+  z-index: 4;
+  flex: 1;
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+  padding: 48px 44px 24px;
+}
+
+.hero-eyebrow {
+  align-self: end;
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  letter-spacing: .42em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 28px;
+  opacity: 0;
+  animation: fadeUp 1.2s .15s cubic-bezier(.2,.6,.2,1) both;
+}
+.hero-eyebrow .dot {
+  width: 4px; height: 4px;
+  background: var(--ink);
+  opacity: .45;
+  border-radius: 50%;
+  display: inline-block;
+}
+.hero-eyebrow .line {
+  width: 38px; height: 1px;
+  background: var(--ink-line);
+}
+
+/* The hero logo wrapper. Its size is set inline; animation modifier
+   classes drive the actual reveal. */
+.hero-mark {
+  align-self: start;
+  justify-self: center;
+  position: relative;
+  width: min(74vw, 1100px);
+  aspect-ratio: 624 / 567;
+  filter: drop-shadow(0 22px 50px rgba(42,24,32,.10));
+}
+
+.hero-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Bottom block: brand name + tagline + CTA */
+.hero-foot {
+  align-self: start;
+  justify-self: center;
+  text-align: center;
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  opacity: 0;
+  animation: fadeUp 1.2s 1.4s cubic-bezier(.2,.6,.2,1) both;
+}
+.hero-name {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.4vw, 34px);
+  letter-spacing: .42em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin: 0;
+  text-indent: .42em;
+}
+.hero-tagline {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(13px, 1.05vw, 16px);
+  letter-spacing: .04em;
+  color: var(--ink-soft);
+  max-width: 38ch;
+  line-height: 1.5;
+  margin: 0;
+}
+.hero-cta {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  letter-spacing: .32em;
+  text-transform: uppercase;
+  color: var(--ink);
+  border: 0;
+  background: none;
+  cursor: default;
+  position: relative;
+}
+.hero-cta::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0;
+  bottom: 6px;
+  height: 1px;
+  background: var(--ink);
+  transform: scaleX(1);
+  transform-origin: left;
+  transition: transform .45s cubic-bezier(.6,.0,.2,1);
+}
+.hero-cta:hover::after { transform: scaleX(.5); transform-origin: right; }
+.hero-cta .arrow {
+  display: inline-block;
+  transition: transform .45s cubic-bezier(.6,.0,.2,1);
+}
+.hero-cta:hover .arrow { transform: translateX(6px); }
+
+/* Date badge floating top-right of hero */
+.hero-meta {
+  position: absolute;
+  z-index: 4;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  letter-spacing: .32em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  opacity: 0;
+  animation: fadeIn 1.2s 1.7s ease both;
+}
+.hero-meta.tl { top: 92px; left: 44px; }
+.hero-meta.tr { top: 92px; right: 44px; text-align: right; }
+.hero-meta div + div { margin-top: 4px; opacity: .75; }
+
+/* ───────────── Marquee ───────────── */
+
+.marquee {
+  position: relative;
+  z-index: 4;
+  border-top: 1px solid var(--ink-line);
+  overflow: hidden;
+  padding: 14px 0;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  letter-spacing: .38em;
+  text-transform: uppercase;
+  color: var(--ink);
+  opacity: 0;
+  animation: fadeIn 1s 1.9s ease both;
+}
+.marquee-track {
+  display: flex;
+  gap: 48px;
+  width: max-content;
+  animation: marquee 38s linear infinite;
+  white-space: nowrap;
+}
+.marquee-track span { display: inline-flex; align-items: center; gap: 48px; }
+.marquee-track .sep {
+  display: inline-block;
+  width: 4px; height: 4px; border-radius: 50%;
+  background: var(--ink);
+  opacity: .5;
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+/* ───────────── Replay control ───────────── */
+
+.replay {
+  position: fixed;
+  left: 18px;
+  bottom: 18px;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: rgba(255,255,255,.55);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: .5px solid rgba(255,255,255,.7);
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  color: var(--ink);
+  cursor: default;
+  transition: background .25s, transform .25s;
+}
+.replay:hover { background: rgba(255,255,255,.75); }
+.replay:active { transform: scale(.97); }
+.replay svg { width: 12px; height: 12px; }
+
+/* ───────────── Animation primitives shared by reveal modes ─────────────
+
+   Each `.anim-*` class drives the hero-mark animation. We attach a unique
+   token to the wrapper each replay so animations re-run.
+*/
+
+/* Base mark-element: bring up overflow:visible for shimmer overlays */
+.mark-stack {
+  position: relative;
+  width: 100%; height: 100%;
+}
+.mark-stack > img.logo-mark { position: absolute; inset: 0; }
+
+/* === MODE 1 : Veil — vertical curtains part to reveal the mark === */
+.anim-veil .veil-l, .anim-veil .veil-r {
+  position: absolute; top: -2%; bottom: -2%;
+  width: 52%;
+  background: linear-gradient(180deg, var(--bg-deep) 0%, var(--bg) 100%);
+  z-index: 3;
+}
+.anim-veil .veil-l { left: -1%;
+  animation: veilLeft 1.6s .15s cubic-bezier(.7,0,.2,1) both;
+  box-shadow: 8px 0 30px rgba(0,0,0,.05);
+}
+.anim-veil .veil-r { right: -1%;
+  animation: veilRight 1.6s .15s cubic-bezier(.7,0,.2,1) both;
+  box-shadow: -8px 0 30px rgba(0,0,0,.05);
+}
+@keyframes veilLeft  { 0% { transform: translateX(0) }   100% { transform: translateX(-110%) } }
+@keyframes veilRight { 0% { transform: translateX(0) }   100% { transform: translateX(110%)  } }
+.anim-veil .logo-mark {
+  animation: markBreath 1.6s .35s cubic-bezier(.2,.6,.2,1) both,
+             markFloat 7s 2s ease-in-out infinite;
+}
+@keyframes markBreath {
+  0% { transform: scale(1.06); opacity: .85; filter: blur(2px); }
+  100% { transform: scale(1); opacity: 1; filter: blur(0); }
+}
+@keyframes markFloat {
+  0%, 100% { transform: scale(1) translateY(0); }
+  50% { transform: scale(1.012) translateY(-6px); }
+}
+
+/* === MODE 2 : Shimmer (LUXE) — perpetual rose-gold sheen ===
+   The mark is built as TWO masked layers that share the logo as a mask:
+     · .luxe-base     — slow-drifting champagne/pearl gradient (the "metal")
+     · .luxe-sheen    — narrow bright sheen sweeping across periodically
+   A halo pulses softly behind, and fine light dust drifts upward.        */
+
+.anim-shimmer .logo-mark {
+  /* The img stays as the white "fill of last resort" in case masks fail,
+     but the masked layers paint over it. */
+  opacity: 0;
+  animation: shimmerMarkIn 1.6s .2s cubic-bezier(.2,.6,.2,1) forwards,
+             markFloat 9s 1.8s ease-in-out infinite;
+}
+@keyframes shimmerMarkIn {
+  0% { opacity: 0; transform: scale(1.025); filter: blur(6px); }
+  100% { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+
+/* Halo behind the mark — soft champagne wash, breathing slowly. */
+.anim-shimmer .halo {
+  position: absolute;
+  inset: -22%;
+  background: radial-gradient(ellipse at 50% 48%,
+     rgba(255, 234, 214, .55) 0%,
+     rgba(255, 224, 200, .28) 26%,
+     rgba(255, 224, 200, .08) 48%,
+     transparent 65%);
+  filter: blur(6px);
+  animation: haloPulse 7s ease-in-out infinite, fadeIn 2s .3s ease both;
+  pointer-events: none;
+  z-index: 0;
+}
+@keyframes haloPulse {
+  0%, 100% { opacity: .55; transform: scale(1); }
+  50%      { opacity: 1;   transform: scale(1.06); }
+}
+
+/* Base metallic fill — a wide horizontal gradient that drifts continuously.
+   Every theme overrides the gradient stops further down. */
+.anim-shimmer .luxe-base {
+  position: absolute; inset: 0;
+  background: linear-gradient(105deg,
+     #ffffff   0%,
+     #fff4e8  14%,
+     #f7d9bf  26%,
+     #ffffff  40%,
+     #ffffff  52%,
+     #f7d9bf  64%,
+     #fff4e8  76%,
+     #ffffff 100%);
+  background-size: 280% 100%;
+  background-position: 0% 0;
+  -webkit-mask-image: var(--mark-mask);
+          mask-image: var(--mark-mask);
+  -webkit-mask-size: contain;       mask-size: contain;
+  -webkit-mask-repeat: no-repeat;   mask-repeat: no-repeat;
+  -webkit-mask-position: center;    mask-position: center;
+  animation: luxeDrift 7s linear infinite, fadeIn 1.5s .25s ease both;
+  z-index: 1;
+  pointer-events: none;
+}
+@keyframes luxeDrift {
+  0%   { background-position:   0% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* Bright sheen sweep on top of the base — a narrow blade of pure white. */
+.anim-shimmer .luxe-sheen {
+  position: absolute; inset: 0;
+  background: linear-gradient(105deg,
+     transparent           38%,
+     rgba(255,255,255,0)   46%,
+     rgba(255,255,255,.95) 50%,
+     rgba(255,255,255,0)   54%,
+     transparent           62%);
+  filter: blur(1.5px);
+  -webkit-mask-image: var(--mark-mask);
+          mask-image: var(--mark-mask);
+  -webkit-mask-size: contain;       mask-size: contain;
+  -webkit-mask-repeat: no-repeat;   mask-repeat: no-repeat;
+  -webkit-mask-position: center;    mask-position: center;
+  transform: translateX(-180%);
+  animation: luxeSheen 5.5s 1.3s cubic-bezier(.5,0,.3,1) infinite;
+  z-index: 2;
+  pointer-events: none;
+}
+@keyframes luxeSheen {
+  0%   { transform: translateX(-180%); }
+  55%  { transform: translateX( 180%); }
+  100% { transform: translateX( 180%); }
+}
+
+/* Outer warm glow that drifts behind the mark in counterpoint to the sweep. */
+.anim-shimmer .luxe-glow {
+  position: absolute; inset: -18%;
+  background: radial-gradient(circle at 30% 50%,
+     rgba(255, 230, 205, .35) 0%,
+     transparent 38%);
+  filter: blur(20px);
+  mix-blend-mode: screen;
+  animation: luxeGlow 11s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+@keyframes luxeGlow {
+  0%, 100% { background-position: 0% 50%; opacity: .8; }
+  50%      { background-position: 100% 50%; opacity: 1; }
+}
+
+/* Light-dust particles drifting upward through the hero. */
+.anim-shimmer .dust {
+  position: absolute; inset: -10% -10%;
+  pointer-events: none;
+  z-index: 3;
+}
+.anim-shimmer .dust i {
+  position: absolute;
+  width: 3px; height: 3px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,245,225,.95) 0%, rgba(255,245,225,0) 70%);
+  filter: blur(.4px);
+  opacity: 0;
+  animation: dustRise 9s linear infinite;
+}
+@keyframes dustRise {
+  0%   { opacity: 0; transform: translate3d(0, 40px, 0) scale(.6); }
+  10%  { opacity: .9; }
+  85%  { opacity: .75; }
+  100% { opacity: 0; transform: translate3d(var(--dx, 0px), -380px, 0) scale(1); }
+}
+
+/* === MODE 3 : Stamp — large, hard-arriving stamp with subtle settle === */
+.anim-stamp .logo-mark {
+  animation: stampIn 1.05s cubic-bezier(.2,1.5,.4,1) both,
+             markFloat 7s 1.5s ease-in-out infinite;
+  transform-origin: center;
+}
+@keyframes stampIn {
+  0%   { opacity: 0; transform: scale(1.45); filter: blur(14px); }
+  55%  { opacity: 1; transform: scale(.95); filter: blur(0); }
+  72%  { transform: scale(1.02); }
+  85%  { transform: scale(.99); }
+  100% { transform: scale(1); }
+}
+.anim-stamp .pulse {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 80%; aspect-ratio: 1;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(.4);
+  opacity: 0;
+  animation: stampPulse 1.6s .55s cubic-bezier(.2,.6,.2,1) both;
+  pointer-events: none;
+}
+@keyframes stampPulse {
+  0%   { transform: translate(-50%,-50%) scale(.4); opacity: 0; }
+  20%  { opacity: .35; }
+  100% { transform: translate(-50%,-50%) scale(1.35); opacity: 0; }
+}
+
+/* === MODE 4 : Couture — petals/silk threads animate in around mark === */
+.anim-couture .logo-mark {
+  animation: coutureIn 1.2s .55s cubic-bezier(.2,.6,.2,1) both,
+             markFloat 8s 2s ease-in-out infinite;
+}
+@keyframes coutureIn {
+  0%   { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.anim-couture .threads {
+  position: absolute; inset: -10%;
+  pointer-events: none;
+}
+.anim-couture .threads path {
+  fill: none;
+  stroke: var(--mark);
+  stroke-width: .8;
+  opacity: .42;
+  stroke-dasharray: 1200;
+  stroke-dashoffset: 1200;
+  animation: thread 2.2s cubic-bezier(.6,.1,.2,1) both;
+}
+.anim-couture .threads path:nth-child(1) { animation-delay: .05s; }
+.anim-couture .threads path:nth-child(2) { animation-delay: .15s; }
+.anim-couture .threads path:nth-child(3) { animation-delay: .28s; }
+.anim-couture .threads path:nth-child(4) { animation-delay: .42s; }
+@keyframes thread {
+  to { stroke-dashoffset: 0; }
+}
+.anim-couture .petals {
+  position: absolute; inset: 0;
+  pointer-events: none;
+}
+.anim-couture .petals i {
+  position: absolute;
+  width: 18px; height: 22px;
+  background: radial-gradient(ellipse at 50% 40%, var(--cream) 0%, transparent 70%);
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  opacity: 0;
+  animation: petal 7s linear infinite;
+}
+@keyframes petal {
+  0%   { opacity: 0; transform: translate(0, -10px) rotate(0); }
+  10%  { opacity: .7; }
+  90%  { opacity: .5; }
+  100% { opacity: 0; transform: translate(var(--dx,40px), 380px) rotate(360deg); }
+}
+
+/* === MODE 5 : Editorial — ascending letter-by-letter reveal with frame === */
+.anim-editorial .logo-mark {
+  /* Use a vertical clip-path that sweeps upward to expose the mark */
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 100%);
+  clip-path: inset(0 0 100% 0);
+  animation: editorialReveal 1.4s .2s cubic-bezier(.7,0,.2,1) both;
+}
+@keyframes editorialReveal {
+  0%   { clip-path: inset(0 0 100% 0); }
+  100% { clip-path: inset(0 0 0% 0); }
+}
+.anim-editorial .frame {
+  position: absolute; inset: -4%;
+  pointer-events: none;
+}
+.anim-editorial .frame::before,
+.anim-editorial .frame::after,
+.anim-editorial .frame > i {
+  content: "";
+  position: absolute;
+  background: var(--ink);
+  opacity: .55;
+}
+.anim-editorial .frame::before {
+  top: 0; left: 0;
+  width: 1px; height: 0;
+  animation: frameV 1.4s .9s cubic-bezier(.6,0,.2,1) both;
+}
+.anim-editorial .frame::after {
+  top: 0; right: 0;
+  width: 1px; height: 0;
+  animation: frameV 1.4s 1.05s cubic-bezier(.6,0,.2,1) both;
+}
+.anim-editorial .frame .ft {
+  top: 0; left: 0;
+  height: 1px; width: 0;
+  animation: frameH 1.2s .75s cubic-bezier(.6,0,.2,1) both;
+}
+.anim-editorial .frame .fb {
+  bottom: 0; left: 0;
+  height: 1px; width: 0;
+  animation: frameH 1.2s 1.2s cubic-bezier(.6,0,.2,1) both;
+}
+@keyframes frameV { to { height: 100%; } }
+@keyframes frameH { to { width: 100%; } }
+
+/* ───────────── Generic fades used by surrounding chrome ───────────── */
+
+@keyframes fadeUp {
+  0%   { opacity: 0; transform: translateY(14px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  0%   { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+/* ───────────── Palette tweaks ───────────── */
+
+.theme-blush   { --bg: #efc1d1; --bg-deep: #e3a8be; --ink: #2a1820; --cream: #f8f1ec; }
+.theme-rose    { --bg: #e8a9bf; --bg-deep: #d68ba6; --ink: #2a1620; --cream: #fbeeed; }
+.theme-cream   { --bg: #f4ecdf; --bg-deep: #e8dcc6; --ink: #2c2018; --cream: #ffffff; }
+.theme-noir    { --bg: #1d1418; --bg-deep: #120a0e; --ink: #efc1d1; --cream: #f8f1ec;
+                 --ink-soft: rgba(239,193,209,.62);
+                 --ink-line: rgba(239,193,209,.22); }
+.theme-mauve   { --bg: #c6a4b1; --bg-deep: #b08fa0; --ink: #2a1820; --cream: #f5ece9; }
+
+/* ── Per-theme metallic palettes for the LUXE shimmer ──
+   Each theme tunes its base gradient stops so the metal reads
+   appropriately: rose-gold on blush/rosé/mauve, champagne on cream,
+   pearl-platinum on noir. */
+
+.theme-blush .anim-shimmer .luxe-base,
+.theme-rose  .anim-shimmer .luxe-base,
+.theme-mauve .anim-shimmer .luxe-base {
+  background-image: linear-gradient(105deg,
+     #ffffff 0%, #fff1e6 14%, #f4cdbf 26%, #ffffff 40%,
+     #ffffff 52%, #f4cdbf 64%, #fff1e6 76%, #ffffff 100%);
+}
+.theme-cream .anim-shimmer .luxe-base {
+  background-image: linear-gradient(105deg,
+     #ffffff 0%, #fdefd6 14%, #e9c98a 26%, #fffaf2 40%,
+     #ffffff 52%, #e9c98a 64%, #fdefd6 76%, #ffffff 100%);
+}
+.theme-noir .anim-shimmer .luxe-base {
+  /* On noir the "ink" (and therefore the mark) is pink, so we paint a
+     rose/platinum gradient that sits in that hue family. */
+  background-image: linear-gradient(105deg,
+     #efc1d1 0%, #f7d9e2 14%, #ffffff 26%, #f7d9e2 40%,
+     #efc1d1 52%, #ffffff 64%, #f7d9e2 76%, #efc1d1 100%);
+}
+.theme-noir .anim-shimmer .halo {
+  background: radial-gradient(ellipse at 50% 48%,
+     rgba(239, 193, 209, .55) 0%,
+     rgba(239, 193, 209, .25) 28%,
+     transparent 60%);
+}
+.theme-noir .anim-shimmer .luxe-glow {
+  background: radial-gradient(circle at 30% 50%,
+     rgba(239, 193, 209, .35) 0%, transparent 38%);
+}
+.theme-noir .anim-shimmer .dust i {
+  background: radial-gradient(circle, rgba(255, 220, 232, .9) 0%, transparent 70%);
+}
+
+.theme-noir .anim-stamp .pulse { border-color: var(--ink); opacity: .55; }
+.theme-noir .anim-veil .veil-l,
+.theme-noir .anim-veil .veil-r {
+  background: linear-gradient(180deg, var(--bg-deep) 0%, var(--bg) 100%);
+}
+
+/* Editorial dark fix */
+.theme-noir .anim-editorial .frame::before,
+.theme-noir .anim-editorial .frame::after,
+.theme-noir .anim-editorial .frame > i { background: var(--ink); }
+
+/* Reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}

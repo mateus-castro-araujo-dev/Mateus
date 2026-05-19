@@ -1,0 +1,66 @@
+{% extends 'gestao/base.html' %}
+{% block title %}Entrar — Fernanda Gestão{% endblock %}
+{% block topbar_title %}Entrar{% endblock %}
+{% block extra_css %}
+<style>
+body { background: var(--bg); }
+.login-main { margin-left: 0 !important; padding: 0 !important; }
+.login-wrap {
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+}
+.login-card {
+  background: var(--white);
+  border-radius: 24px;
+  box-shadow: 0 8px 40px rgba(0,0,0,.10);
+  padding: 40px 36px;
+  width: 100%; max-width: 400px;
+}
+.login-logo {
+  text-align: center; margin-bottom: 32px;
+}
+.login-icon {
+  width: 72px; height: 72px;
+  background: var(--primary);
+  border-radius: 22px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px; color: white;
+  margin: 0 auto 16px;
+  box-shadow: 0 4px 20px rgba(255,107,107,.4);
+}
+.login-logo h1 {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 28px; font-weight: 800; color: var(--text);
+}
+.login-logo p { font-size: 14px; color: var(--text2); margin-top: 4px; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="login-wrap">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-icon"><i class="bi bi-shop"></i></div>
+      <h1>Fernanda</h1>
+      <p>Gestão de Vendas</p>
+    </div>
+    {% if erro %}
+    <div class="alert alert-danger mb-16"><i class="bi bi-exclamation-circle-fill"></i> {{ erro }}</div>
+    {% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">Usuário</label>
+        <input type="text" name="usuario" class="form-control" placeholder="fernanda" autocomplete="username" autofocus>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Senha</label>
+        <input type="password" name="senha" class="form-control" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn btn-primary w-100" style="justify-content:center;margin-top:8px;height:48px;font-size:16px">
+        <i class="bi bi-box-arrow-in-right"></i> Entrar
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

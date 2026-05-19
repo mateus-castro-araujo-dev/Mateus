@@ -1,0 +1,304 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* iOS Safari: evita zoom automático ao focar em qualquer campo de formulário */
+@media (max-width: 768px) {
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+}
+
+@layer base {
+
+  /* ══════════════════════════════════════════
+     LIGHT MODE — "Botanical Journal"
+     Fundos: branco/creme neutro
+     Texto: quase-preto, alto contraste
+     Acento: verde-floresta rico
+  ══════════════════════════════════════════ */
+  :root {
+    /* Surfaces — neutros, levemente quentes */
+    --surface:      #f5f7f4;   /* fundo geral: off-white levemente sálvia */
+    --surface-2:    #eaede8;   /* seções alternadas: cinza-sálvia */
+    --surface-card: #ffffff;   /* cards: branco puro para máxima separação */
+    --surface-card-recent: #ffffff; /* fundo para cards recentes */
+
+    /* Tipografia — quase-preto, NUNCA verde */
+    --text:         #111c13;   /* corpo principal */
+    --text-mid:     #2e3d30;   /* corpo secundário */
+    --text-light:   #5f6e61;   /* texto auxiliar / muted */
+
+    /* Semântico — invertido no dark */
+    --heading:      #0a1a0c;   /* títulos: verde-preto profundo */
+    --heading-em:   #1a6b28;   /* itálico em destaque */
+
+    /* Bordas */
+    --border:       rgba(60,100,65,0.14);
+    --border-mid:   rgba(60,100,65,0.28);
+
+    /* Paleta estrutural — NÃO inverte entre temas */
+    --nat-deep:     #0d2410;
+    --nat-mid:      #1e5c28;
+    --nat-bright:   #2d8c40;
+    --nat-light:    #7dc48a;
+    --nat-pale:     #e2f5e5;
+    --nat-accent:   #4ab85c;
+    --nat-forest:   #0d2410;   /* fundo escuro fixo: hero, footer, banners */
+  }
+
+  /* ══════════════════════════════════════════
+     DARK MODE — "Midnight Forest"
+     Fundos: preto-esverdeado profundo
+     Texto: branco puro / quase-branco
+     Acento: verde brilhante
+  ══════════════════════════════════════════ */
+  .dark {
+    /* Fundos: bem mais escuros para CONTRASTAR com cards */
+    --surface:      #060b07;   /* fundo geral: quase-preto */
+    --surface-2:    #0b130d;   /* seções alternadas */
+    --surface-card: #28392b;   /* cards: verde-escuro MÉDIO — distância clara do fundo */
+    --surface-card-recent: #4d6652; /* fundo mais claro exclusivo para os cards recentes */
+
+    /* Tipografia — branco nítido */
+    --text:         #f5f9f5;
+    --text-mid:     #d4ddd5;
+    --text-light:   #93a695;
+
+    --heading:      #ffffff;
+    --heading-em:   #5ddb72;
+
+    /* Bordas: mais visíveis para reforçar separação */
+    --border:       rgba(255,255,255,0.10);
+    --border-mid:   rgba(255,255,255,0.20);
+
+    /* Paleta — overrides */
+    --nat-deep:     #d4f0d8;
+    --nat-mid:      #a8d8ae;
+    --nat-light:    rgba(255,255,255,0.18);
+    --nat-pale:     rgba(255,255,255,0.07);
+    --nat-bright:   #4dcc62;
+    --nat-accent:   #6ddc80;
+  }
+
+  /* ── Dark: label-tag e know-tag sobre fundo escuro ── */
+  .dark .label-tag { color: #d4f0d8; border-color: rgba(255,255,255,0.12); }
+  .dark .know-tag  { color: #d4f0d8; }
+
+  /* ── Reset ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* ── Tamanhos de texto ligeiramente maiores ── */
+  .text-xs   { font-size: 0.8rem   !important; }
+  .text-sm   { font-size: 0.925rem !important; }
+  .text-base { font-size: 1rem; }
+  [class*="text-[9px]"]  { font-size: 11px !important; }
+  [class*="text-[10px]"] { font-size: 12px !important; }
+  [class*="text-[11px]"] { font-size: 13px !important; }
+  [class*="text-[12px]"] { font-size: 13px !important; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', system-ui, sans-serif;
+    font-size: 16px;
+    background: var(--surface);
+    color: var(--text);
+    transition: background-color 0.3s ease, color 0.3s ease;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5 {
+    font-family: 'Playfair Display', Georgia, serif;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--heading);
+  }
+
+  img { max-width: 100%; }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(45,140,64,0.3); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(45,140,64,0.5); }
+}
+
+@layer components {
+
+  /* ── Botões ── */
+  .btn-primary {
+    @apply inline-flex items-center gap-2 px-6 py-3 rounded-full font-body font-semibold text-sm
+           transition-all duration-300 no-underline;
+    background: var(--nat-forest);
+    color: #ffffff;
+    border: 2px solid var(--nat-forest);
+  }
+  .btn-primary:hover {
+    background: #1e5c28;
+    border-color: #1e5c28;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(13,36,16,0.35);
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center gap-2 px-6 py-3 rounded-full font-body font-semibold text-sm
+           transition-all duration-300 no-underline;
+    color: var(--heading);
+    border: 2px solid var(--border-mid);
+    background: transparent;
+  }
+  .btn-outline:hover {
+    border-color: var(--nat-bright);
+    background: var(--nat-pale);
+    color: var(--nat-forest);
+  }
+  .dark .btn-outline {
+    color: #ffffff;
+    border-color: rgba(255,255,255,0.25);
+  }
+  .dark .btn-outline:hover {
+    background: rgba(255,255,255,0.08);
+    border-color: var(--nat-bright);
+    color: #ffffff;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center gap-2 px-6 py-3 rounded-full font-body font-semibold text-sm
+           transition-all duration-300;
+    color: var(--heading);
+    border: 2px solid var(--border-mid);
+  }
+  .btn-secondary:hover { border-color: var(--nat-bright); background: var(--nat-pale); }
+  .dark .btn-secondary { color: #ffffff; border-color: rgba(255,255,255,0.2); }
+  .dark .btn-secondary:hover { background: rgba(255,255,255,0.08); border-color: var(--nat-bright); }
+
+  .btn-ghost {
+    @apply inline-flex items-center gap-2 px-4 py-2 rounded-xl font-body font-medium text-sm
+           transition-all duration-200;
+    color: var(--text-mid);
+  }
+  .btn-ghost:hover { background: var(--nat-pale); color: var(--nat-forest); }
+  .dark .btn-ghost { color: var(--text-mid); }
+  .dark .btn-ghost:hover { background: rgba(255,255,255,0.08); color: #ffffff; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--surface-card);
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 20px rgba(13,36,16,0.10), 0 1px 4px rgba(13,36,16,0.06);
+    @apply rounded-2xl transition-all duration-300;
+  }
+  .card:hover {
+    box-shadow: 0 14px 40px rgba(13,36,16,0.16), 0 2px 8px rgba(13,36,16,0.08);
+  }
+  .dark .card {
+    border-color: rgba(255,255,255,0.07);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4), 0 1px 6px rgba(0,0,0,0.25);
+  }
+  .dark .card:hover {
+    border-color: rgba(255,255,255,0.12);
+    box-shadow: 0 16px 48px rgba(0,0,0,0.55), 0 2px 10px rgba(0,0,0,0.3);
+  }
+
+  /* ── Glass (Navbar) ── */
+  .glass {
+    background: rgba(245,247,244,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(60,100,65,0.1);
+  }
+  .dark .glass {
+    background: rgba(12,20,16,0.92);
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+
+  /* ── Inputs ── */
+  .input-field {
+    @apply w-full px-4 py-3 rounded-xl font-body text-sm transition-all duration-200;
+    /* iOS Safari: impede zoom automático ao focar — font-size mínimo de 16px no mobile */
+    @media (max-width: 768px) { font-size: 16px; }
+    background: var(--surface-card);
+    color: var(--text);
+    border: 1.5px solid var(--border-mid);
+  }
+  .input-field::placeholder { color: var(--text-light); }
+  .input-field:focus {
+    outline: none;
+    border-color: var(--nat-bright);
+    box-shadow: 0 0 0 3px rgba(45,140,64,0.12);
+  }
+
+  /* ── Label pill ── */
+  .label-tag {
+    @apply inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase
+           rounded-full px-3 py-1.5;
+    background: var(--nat-pale);
+    color: var(--nat-forest);
+    border: 1px solid var(--border-mid);
+    width: fit-content;
+  }
+  .label-tag::before {
+    content: '';
+    @apply w-1.5 h-1.5 rounded-full flex-shrink-0;
+    background: var(--nat-bright);
+  }
+
+  /* ── Section typography ── */
+  .section-label {
+    @apply text-xs font-semibold tracking-widest uppercase mb-2;
+    color: var(--nat-bright);
+    font-family: 'DM Sans', sans-serif;
+  }
+  .dark .section-label { color: var(--nat-accent); }
+
+  .section-title {
+    @apply text-3xl md:text-4xl lg:text-5xl font-display mb-4;
+    color: var(--heading);
+    line-height: 1.15;
+  }
+  .section-title em { font-style: italic; color: var(--heading-em); }
+
+  .section-sub {
+    @apply text-sm leading-relaxed;
+    color: var(--text-light);
+    max-width: 520px;
+  }
+
+  /* ── Badge ── */
+  .badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold;
+  }
+
+  /* ── Know tag ── */
+  .know-tag {
+    @apply inline-block text-xs font-semibold tracking-widest uppercase px-2.5 py-1 rounded-full mb-3;
+    background: var(--nat-pale);
+    color: var(--nat-forest);
+  }
+}
+
+@layer utilities {
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .text-balance { text-wrap: balance; }
+}
+
+/* ── Skeleton ── */
+.skeleton {
+  background: linear-gradient(90deg, #e4ede2 25%, #d0dece 50%, #e4ede2 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 12px;
+}
+.dark .skeleton {
+  background: linear-gradient(90deg, #1a2a1c 25%, #223524 50%, #1a2a1c 75%);
+  background-size: 200% 100%;
+}
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+
+/* ── Bottom navigation bar ── */
+.bottom-nav { display: flex; }
+@media (min-width: 768px) { .bottom-nav { display: none; } }

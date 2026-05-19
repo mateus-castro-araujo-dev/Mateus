@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="description" content="Finalize sua compra MAVERICK GEAR — Pagamento seguro com PIX ou cartão de crédito.">
+<meta name="theme-color" content="#c80018">
+<title>Finalizar Compra — MAVERICK GEAR</title>
+<!-- SDK MercadoPago.js v2 — tokenização segura do cartão (PCI Compliant) -->
+<script src="https://sdk.mercadopago.com/js/v2"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,300;0,400;0,600;0,700;0,800;0,900;1,400&family=Teko:wght@400;500;600;700&display=swap');
+:root{--crimson:#c80018;--deep-red:#7a000e;--chrome:#b8b8c2;--silver:#d4d4de;--bone:#e8e2d6;--dark:#080808;--darker:#030303;--card-bg:#0d0d0d;--card-brd:#1a1a1a;--text:#ffffff;--muted:#888894;--dim:#3e3e48;--success:#00c853;--font-d:'Anton',sans-serif;--font-h:'Teko',sans-serif;--font-b:'Barlow Condensed',sans-serif}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{background:var(--darker);color:var(--text);font-family:var(--font-b);overflow-x:hidden;cursor:none}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--darker)}::-webkit-scrollbar-thumb{background:var(--crimson);border-radius:2px}
+.custom-cursor{position:fixed;width:18px;height:18px;border:1.5px solid var(--crimson);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .15s,height .15s,background .15s;mix-blend-mode:screen}
+.cursor-trail{position:fixed;width:6px;height:6px;background:var(--crimson);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:left .08s ease,top .08s ease;mix-blend-mode:screen}
+#scrollProg{position:fixed;top:0;left:0;height:2px;background:var(--crimson);z-index:10000;width:0%;transition:width .1s;box-shadow:0 0 8px rgba(200,0,24,.7)}
+.navbar{position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:20px 52px;background:rgba(3,3,3,.92);backdrop-filter:blur(24px);border-bottom:1px solid rgba(200,0,24,.12)}
+.nav-brand{display:flex;align-items:center;gap:12px;cursor:pointer;text-decoration:none}
+.brand-logo{font-size:18px;filter:drop-shadow(0 0 6px var(--crimson));animation:logoPulse 3s ease-in-out infinite}
+@keyframes logoPulse{0%,100%{filter:drop-shadow(0 0 6px var(--crimson))}50%{filter:drop-shadow(0 0 20px var(--crimson)) brightness(1.4)}}
+.brand-name{font-family:var(--font-d);font-size:22px;letter-spacing:6px;color:var(--text)}
+.brand-name span{color:var(--crimson)}
+.nav-step-indicator{display:flex;align-items:center;gap:0}
+.step-dot{display:flex;align-items:center;gap:8px;font-family:var(--font-b);font-weight:700;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--dim)}
+.step-dot.active{color:var(--text)}.step-dot.done{color:var(--crimson)}
+.step-num{width:24px;height:24px;border:1px solid var(--dim);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;transition:all .3s}
+.step-dot.active .step-num{border-color:var(--crimson);background:var(--crimson);color:#fff}
+.step-dot.done .step-num{border-color:var(--crimson);background:rgba(200,0,24,.15);color:var(--crimson)}
+.step-line{width:40px;height:1px;background:var(--card-brd);margin:0 8px}.step-line.done{background:var(--crimson)}
+.nav-back{color:var(--muted);font-family:var(--font-b);font-weight:700;font-size:10px;letter-spacing:3px;text-transform:uppercase;text-decoration:none;transition:color .25s}
+.nav-back:hover{color:var(--text)}
+.checkout-wrapper{min-height:100vh;padding:110px 52px 80px;display:grid;grid-template-columns:1fr 420px;gap:32px;max-width:1360px;margin:0 auto}
+.form-section-label{font-family:var(--font-b);font-weight:700;font-size:10px;letter-spacing:5px;text-transform:uppercase;color:var(--crimson);margin-bottom:20px;display:flex;align-items:center;gap:12px}
+.form-section-label::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--card-brd),transparent)}
+.panel{background:var(--card-bg);border:1px solid var(--card-brd);margin-bottom:16px;position:relative;overflow:hidden;transition:border-color .3s}
+.panel::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:var(--crimson);transform:scaleX(0);transform-origin:left;transition:transform .4s}
+.panel:focus-within::before{transform:scaleX(1)}
+.panel-header{padding:22px 28px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;user-select:none}
+.panel-header-left{display:flex;align-items:center;gap:14px}
+.panel-num{font-family:var(--font-d);font-size:28px;color:rgba(200,0,24,.25);line-height:1}
+.panel-title{font-family:var(--font-h);font-weight:600;font-size:22px;letter-spacing:1px;color:var(--text)}
+.panel-subtitle{font-family:var(--font-b);font-size:13px;color:rgb(134, 134, 134);margin-top:2px}
+.panel-toggle{font-size:12px;color:var(--dim);transition:transform .3s}
+.panel.open .panel-toggle{transform:rotate(180deg)}
+.panel-body{padding:0 28px 28px;display:none}
+.panel.open .panel-body{display:block;animation:panelReveal .3s ease}
+@keyframes panelReveal{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-row.single{grid-template-columns:1fr}.form-row.triple{grid-template-columns:1fr 1fr 1fr}
+.field{display:flex;flex-direction:column;gap:6px;position:relative}
+.field label{font-family:var(--font-b);font-weight:700;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:rgb(214, 214, 214)}
+.field input,.field select{
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(248, 246, 246, 0.15);
+  color:#ffffff;font-family:var(--font-b);font-weight:600;font-size:15px;padding:12px 16px;outline:none;transition:border-color .25s,background .25s;-webkit-appearance:none;appearance:none}
+.field input::placeholder{color:var(--dim);font-weight:400}
+.field input:focus,.field select:focus{border-color:rgba(200,0,24,.5);background:rgba(200,0,24,.03)}
+.field input.error{border-color:var(--crimson)}
+.field select{color:var(--text);background-color:var(--card-bg);cursor:pointer}
+.field select option{background:var(--dark)}
+.select-arrow{position:absolute;right:14px;bottom:14px;pointer-events:none;color:var(--dim);font-size:10px}
+.field-icon{position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;font-size:14px;color:var(--dim);margin-top:12px}
+.input-hint{font-family:var(--font-b);font-size:11px;color:var(--dim);margin-top:4px}
+.payment-tabs{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--card-brd);border:1px solid var(--card-brd);margin-bottom:24px}
+.pay-tab{padding:18px 20px;background:var(--card-bg);cursor:pointer;display:flex;align-items:center;gap:12px;transition:all .3s;user-select:none;border:2px solid transparent}
+.pay-tab:hover{background:#111}
+.pay-tab.active{background:rgba(200,0,24,.06);border-color:rgba(200,0,24,.4)}
+.pay-tab-icon{font-size:22px}
+.pay-tab-info h4{font-family:var(--font-h);font-weight:600;font-size:18px;letter-spacing:1px;color:var(--text)}
+.pay-tab-info p{font-family:var(--font-b);font-size:12px;color:var(--muted)}
+.pay-tab.active .pay-tab-info h4{color:var(--crimson)}
+.pay-indicator{width:8px;height:8px;border-radius:50%;border:2px solid var(--dim);margin-left:auto;transition:all .3s}
+.pay-tab.active .pay-indicator{background:var(--crimson);border-color:var(--crimson);box-shadow:0 0 8px rgba(200,0,24,.4)}
+.pix-panel{display:none}.pix-panel.active{display:block;animation:panelReveal .3s ease}
+.pix-info-box{border:1px solid rgba(200,0,24,.2);background:rgba(200,0,24,.04);padding:20px 24px;display:flex;gap:16px;align-items:flex-start;margin-bottom:20px}
+.pix-icon-big{font-size:36px;flex-shrink:0}
+.pix-info-box h4{font-family:var(--font-h);font-weight:600;font-size:20px;color:var(--text);margin-bottom:6px}
+.pix-info-box p{font-family:var(--font-b);font-size:13px;color:var(--muted);line-height:1.6}
+.pix-discount-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(0,200,83,.1);border:1px solid rgba(0,200,83,.3);padding:6px 14px;font-family:var(--font-b);font-weight:700;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--success);margin-bottom:16px}
+.pix-steps{display:flex;flex-direction:column;gap:10px}
+.pix-step{display:flex;align-items:center;gap:14px;font-family:var(--font-b);font-size:14px;color:rgba(255,255,255,.6)}
+.pix-step-num{width:26px;height:26px;border:1px solid rgba(200,0,24,.3);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-d);font-size:12px;color:var(--crimson);flex-shrink:0}
+.card-panel{display:none}.card-panel.active{display:block;animation:panelReveal .3s ease}
+.card-visual-wrapper{margin-bottom:24px;perspective:1000px}
+.credit-card{width:100%;max-width:360px;height:200px;background:linear-gradient(135deg,#1a1a1a 0%,#0d0d0d 60%,rgba(200,0,24,.15) 100%);border:1px solid rgba(200,0,24,.2);border-radius:4px;padding:24px;position:relative;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.23,1,.32,1);margin:0 auto;overflow:hidden}
+.card-chip{width:36px;height:28px;border:1px solid rgba(184,184,194,.3);border-radius:3px;display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:4px;margin-bottom:24px}
+.card-chip span{background:rgba(184,184,194,.15);border-radius:1px}
+.card-number-display{font-family:var(--font-d);font-size:20px;letter-spacing:6px;color:rgba(255,255,255,.8);margin-bottom:16px}
+.card-bottom{display:flex;justify-content:space-between;align-items:flex-end}
+.card-label-sm{font-family:var(--font-b);font-weight:700;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--dim)}
+.card-value-sm{font-family:var(--font-h);font-weight:500;font-size:16px;color:rgba(255,255,255,.7);letter-spacing:2px}
+.card-brand-icon{font-size:28px;opacity:.6}
+.installments-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px}
+.installment-opt{padding:12px 16px;background:transparent;border:1px solid var(--card-brd);cursor:pointer;text-align:left;transition:all .3s}
+.installment-opt:hover{border-color:rgba(200,0,24,.4);background:rgba(200,0,24,.04)}
+.installment-opt.selected{border-color:var(--crimson);background:rgba(200,0,24,.08)}
+.inst-n{font-family:var(--font-d);font-size:20px;color:var(--text)}
+.inst-val{font-family:var(--font-b);font-size:12px;color:var(--muted)}
+.inst-val span{color:var(--success);font-weight:700}
+.installment-opt.selected .inst-n{color:var(--crimson)}
+.divider{border:none;border-top:1px solid var(--card-brd);margin:20px 0}
+.cep-row{display:grid;grid-template-columns:160px 1fr;gap:12px;margin-bottom:12px;align-items:end}
+.btn-cep{padding:13px 16px;background:transparent;border:1px solid var(--card-brd);color:var(--muted);font-family:var(--font-b);font-weight:700;font-size:10px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .3s;white-space:nowrap}
+.btn-cep:hover{border-color:var(--crimson);color:var(--crimson)}
+.order-summary{position:sticky;top:110px}
+.summary-panel{background:var(--card-bg);border:1px solid var(--card-brd);padding:28px}
+.summary-title{font-family:var(--font-d);font-size:18px;letter-spacing:3px;color:var(--text);margin-bottom:24px;display:flex;align-items:center;justify-content:space-between}
+.summary-title span{font-family:var(--font-b);font-weight:700;font-size:10px;letter-spacing:2px;color:var(--muted)}
+.order-items{display:flex;flex-direction:column;gap:0;border:1px solid var(--card-brd);margin-bottom:20px}
+.order-item{display:flex;align-items:center;gap:14px;padding:14px 16px;border-bottom:1px solid var(--card-brd)}
+.order-item:last-child{border-bottom:none}
+.item-thumb{width:52px;height:52px;background:#111;border:1px solid var(--card-brd);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden}
+.item-thumb img{width:100%;height:100%;object-fit:cover}
+.item-thumb-placeholder{font-size:20px}
+.item-detail{flex:1}
+.item-name{font-family:var(--font-h);font-weight:600;font-size:17px;color:var(--text)}
+.item-meta{font-family:var(--font-b);font-size:11px;color:var(--dim);letter-spacing:1px}
+.item-qty{font-family:var(--font-b);font-weight:700;font-size:10px;letter-spacing:1px;color:var(--muted);background:var(--card-brd);padding:2px 8px;margin-right:8px}
+.item-price{font-family:var(--font-d);font-size:18px;color:var(--text)}
+.coupon-row{display:flex;gap:8px;margin-bottom:20px}
+.coupon-input{flex:1;background:transparent;border:1px solid var(--card-brd);color:var(--text);font-family:var(--font-b);font-weight:600;font-size:14px;padding:10px 14px;outline:none}
+.coupon-input::placeholder{color:var(--dim);font-weight:400}
+.coupon-input:focus{border-color:rgba(200,0,24,.4)}
+.btn-coupon{padding:10px 16px;background:transparent;border:1px solid var(--card-brd);color:var(--muted);font-family:var(--font-b);font-weight:700;font-size:10px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .3s}
+.btn-coupon:hover{border-color:var(--crimson);color:var(--crimson)}
+.summary-lines{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.summary-line{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-b)}
+.summary-line .s-label{font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--dim)}
+.summary-line .s-val{font-size:14px;font-weight:700;color:var(--muted)}
+.summary-line.discount .s-val,.summary-line.discount .s-label{color:var(--success)}
+.summary-line.pix-disc{display:none}.summary-line.pix-disc.visible{display:flex;animation:panelReveal .3s ease}
+.summary-total{display:flex;justify-content:space-between;align-items:flex-end;padding:16px 0 0;border-top:1px solid rgba(200,0,24,.2)}
+.total-label{font-family:var(--font-b);font-weight:700;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--dim)}
+.total-val{font-family:var(--font-d);font-size:36px;line-height:1;color:var(--text)}
+.total-installments{font-family:var(--font-b);font-size:11px;color:var(--dim);margin-top:4px}
+.security-badges{display:flex;gap:16px;margin-top:20px;padding-top:20px;border-top:1px solid var(--card-brd)}
+.sec-badge{display:flex;align-items:center;gap:6px;font-family:var(--font-b);font-weight:700;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--dim)}
+.btn-submit-wrap{margin-top:24px}
+.btn-submit{width:100%;padding:20px;background:var(--crimson);border:none;color:#fff;font-family:var(--font-b);font-weight:700;font-size:13px;letter-spacing:5px;text-transform:uppercase;cursor:pointer;overflow:hidden;position:relative;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);transition:all .3s}
+.btn-submit::before{content:'';position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:right;transition:transform .4s;z-index:0}
+.btn-submit span{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:10px}
+.btn-submit:hover::before{transform:scaleX(1);transform-origin:left}
+.btn-submit:hover{color:var(--crimson);box-shadow:0 0 48px rgba(200,0,24,.35);transform:translateY(-2px)}
+.btn-submit.loading .btn-submit-text{display:none}.btn-submit.loading .btn-loading{display:flex}
+.btn-loading{display:none;align-items:center;gap:10px;position:relative;z-index:1}
+.spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.submit-note{text-align:center;font-family:var(--font-b);font-size:11px;color:var(--dim);margin-top:12px}
+.provider-notice{background:rgba(200,0,24,.04);border:1px solid rgba(200,0,24,.15);padding:16px 20px;margin-top:16px;display:flex;gap:12px;align-items:flex-start}
+.provider-notice p{font-family:var(--font-b);font-size:13px;color:var(--muted);line-height:1.6}
+.provider-notice p strong{color:var(--chrome)}
+.card-flags{display:flex;gap:10px;align-items:center;margin-top:16px}
+.card-flag{padding:4px 12px;border:1px solid var(--card-brd);font-family:var(--font-b);font-weight:700;font-size:9px;letter-spacing:2px;color:var(--dim);text-transform:uppercase}
+.card-flag.active{border-color:rgba(200,0,24,.4);color:var(--chrome);background:rgba(200,0,24,.05)}
+
+/* SUCCESS OVERLAY */
+.success-overlay{position:fixed;inset:0;background:var(--darker);z-index:5000;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px}
+.success-overlay.show{display:flex;animation:fadeInFull .6s ease}
+@keyframes fadeInFull{from{opacity:0}to{opacity:1}}
+.success-icon{font-size:72px;margin-bottom:28px;animation:successPop .6s cubic-bezier(.23,1,.32,1) .2s both}
+@keyframes successPop{from{transform:scale(0) rotate(-20deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.success-title{font-family:var(--font-d);font-size:clamp(52px,8vw,88px);line-height:.88;color:var(--text);margin-bottom:16px}
+.success-title span{color:var(--crimson);display:block}
+.success-sub{font-family:var(--font-b);font-weight:400;font-size:16px;letter-spacing:3px;color:var(--muted);margin-bottom:12px}
+.success-code{font-family:var(--font-d);font-size:18px;color:var(--crimson);letter-spacing:6px;margin:20px 0 36px;padding:14px 28px;border:1px solid rgba(200,0,24,.3);background:rgba(200,0,24,.05)}
+.pix-qr-box{width:160px;height:160px;background:linear-gradient(135deg,rgba(200,0,24,.08),rgba(200,0,24,.04));border:1px solid rgba(200,0,24,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:60px}
+.btn-copy-pix{padding:12px 28px;background:transparent;border:1px solid rgba(200,0,24,.4);color:var(--crimson);font-family:var(--font-b);font-weight:700;font-size:10px;letter-spacing:3px;text-transform:uppercase;cursor:pointer;transition:all .3s;margin-top:12px}
+.btn-copy-pix:hover{background:rgba(200,0,24,.1)}
+.success-countdown{font-family:var(--font-b);font-weight:700;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--dim)}
+.success-countdown span{color:var(--text);font-size:18px;font-family:var(--font-d)}
+.cart-empty-msg{text-align:center;padding:60px 20px;font-family:var(--font-b);font-size:16px;color:var(--muted);letter-spacing:2px}
+.cart-empty-msg a{color:var(--crimson);text-decoration:none}
+#particles{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.particle{position:absolute;border-radius:50%;animation:floatPart linear infinite;opacity:0}
+@keyframes floatPart{0%{opacity:0;transform:translateY(100vh) scale(0)}10%{opacity:.6}90%{opacity:.2}100%{opacity:0;transform:translateY(-10vh) scale(1.5)}}
+@media(max-width:1024px){.checkout-wrapper{grid-template-columns:1fr;gap:24px}.order-summary{position:relative;top:auto}}
+@media(max-width:768px){.navbar{padding:15px 20px}.nav-step-indicator{display:none}.checkout-wrapper{padding:90px 20px 60px}.form-row{grid-template-columns:1fr}.form-row.triple{grid-template-columns:1fr 1fr}.installments-grid{grid-template-columns:1fr 1fr}}
+</style>
+{% load static %}
+<link rel="stylesheet" href="{% static 'style/responsive.css' %}">
+</head>
+<body>
+<div class="custom-cursor" id="cursor"></div>
+<div class="cursor-trail" id="cursorTrail"></div>
+<div id="scrollProg"></div>
+<div id="particles"></div>
+
+<nav class="navbar">
+  <a href="/{{ username }}/" class="nav-brand">
+    <span class="brand-logo">✦</span>
+    <span class="brand-name">MAVERICK<span>.</span></span>
+  </a>
+  <div class="nav-step-indicator">
+    <div class="step-dot done"><div class="step-num">✓</div><span>Carrinho</span></div>
+    <div class="step-line done"></div>
+    <div class="step-dot active"><div class="step-num">2</div><span>Pagamento</span></div>
+    <div class="step-line"></div>
+    <div class="step-dot"><div class="step-num">3</div><span>Confirmação</span></div>
+  </div>
+  <a href="/{{ username }}/" class="nav-back">← Voltar</a>
+</nav>
+
+{% if not products %}
+<div class="checkout-wrapper" style="display:block;padding-top:120px;">
+  <div class="cart-empty-msg">
+    <div style="font-size:60px;margin-bottom:24px;">🛒</div>
+    Seu carrinho está vazio.<br><br>
+    <a href="/{{ username }}/">← Voltar à loja</a>
+  </div>
+</div>
+{% else %}
+<main class="checkout-wrapper">
+
+  <!-- FORMULÁRIO -->
+  <div class="checkout-form">
+
+    <!-- IDENTIFICAÇÃO -->
+    <div class="panel open" id="panelIdentity">
+      <div class="panel-header" onclick="togglePanel('panelIdentity')">
+        <div class="panel-header-left">
+          <span class="panel-num">01</span>
+          <div><div class="panel-title">IDENTIFICAÇÃO</div><div class="panel-subtitle">Seus dados pessoais</div></div>
+        </div>
+        <span class="panel-toggle">▼</span>
+      </div>
+      <div class="panel-body">
+        <div class="form-row">
+          <div class="field"><label>Nome</label><input type="text" id="firstName" placeholder="Seu nome" autocomplete="given-name"></div>
+          <div class="field"><label>Sobrenome</label><input type="text" id="lastName" placeholder="Sobrenome" autocomplete="family-name"></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>E-mail</label><input type="email" id="email" placeholder="nome@email.com" autocomplete="email"><span class="field-icon">✉</span></div>
+          <div class="field"><label>WhatsApp / Telefone</label><input type="tel" id="phone" placeholder="(11) 99999-0000" maxlength="15" autocomplete="tel"><span class="field-icon">📱</span></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>CPF</label><input type="text" id="cpf" placeholder="000.000.000-00" maxlength="14"></div>
+          <div class="field"><label>Data de nascimento</label><input type="text" id="birthdate" placeholder="DD/MM/AAAA" maxlength="10"></div>
+        </div>
+        <div class="provider-notice"><span>ℹ️</span><p>Seus dados são usados exclusivamente para <strong>emissão de nota fiscal</strong> e comunicação de entrega.</p></div>
+      </div>
+    </div>
+
+    <!-- ENTREGA -->
+    <div class="panel" id="panelShipping">
+      <div class="panel-header" onclick="togglePanel('panelShipping')">
+        <div class="panel-header-left">
+          <span class="panel-num">02</span>
+          <div><div class="panel-title">ENDEREÇO DE ENTREGA</div><div class="panel-subtitle">Entrega em 5–12 dias úteis via Correios</div></div>
+        </div>
+        <span class="panel-toggle">▼</span>
+      </div>
+      <div class="panel-body">
+        <div class="cep-row">
+          <div class="field"><label>CEP</label><input type="text" id="cep" placeholder="00000-000" maxlength="9"></div>
+          <button class="btn-cep" onclick="lookupCEP()">BUSCAR CEP ›</button>
+        </div>
+        <div class="form-row">
+          <div class="field" style="grid-column:1/-1;"><label>Logradouro</label><input type="text" id="street" placeholder="Rua / Av / Alameda" autocomplete="street-address"></div>
+        </div>
+        <div class="form-row triple">
+          <div class="field"><label>Número</label><input type="text" id="number" placeholder="Nº"></div>
+          <div class="field"><label>Complemento</label><input type="text" id="complement" placeholder="Apto, sala..."></div>
+          <div class="field"><label>Bairro</label><input type="text" id="district" placeholder="Bairro"></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Cidade</label><input type="text" id="city" placeholder="Cidade"></div>
+          <div class="field"><label>Estado</label><div style="position:relative;"><select id="state"><option value="" disabled selected>Selecione</option><option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option selected>SP</option><option>SE</option><option>TO</option></select><span class="select-arrow">▼</span></div></div>
+        </div>
+        <div style="margin-top:16px;">
+          <div class="form-section-label">Modalidade de Frete</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;" id="shippingOptions">
+            <label class="installment-opt selected" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;">
+              <div><div class="inst-n" style="font-size:16px;">📦 PAC</div><div class="inst-val">8–12 dias úteis</div></div>
+              <div style="text-align:right;"><div class="inst-n" style="font-size:16px;">R$ {{ frete_pac }}</div><input type="radio" name="frete" value="pac" checked style="display:none;"></div>
+            </label>
+            <label class="installment-opt" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;">
+              <div><div class="inst-n" style="font-size:16px;">⚡ SEDEX</div><div class="inst-val">3–5 dias úteis</div></div>
+              <div style="text-align:right;"><div class="inst-n" style="font-size:16px;">R$ {{ frete_sedex }}</div><input type="radio" name="frete" value="sedex" style="display:none;"></div>
+            </label>
+          </div>
+          <div class="input-hint" style="margin-top:8px;">🎁 Frete GRÁTIS para pedidos acima de <strong>R$ {{ free_ship_min }}</strong> via PAC</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGAMENTO -->
+    <div class="panel" id="panelPayment">
+      <div class="panel-header" onclick="togglePanel('panelPayment')">
+        <div class="panel-header-left">
+          <span class="panel-num">03</span>
+          <div><div class="panel-title">PAGAMENTO</div><div class="panel-subtitle">Ambiente 100% seguro — SSL 256-bit</div></div>
+        </div>
+        <span class="panel-toggle">▼</span>
+      </div>
+      <div class="panel-body">
+        <div class="payment-tabs">
+          <div class="pay-tab active" id="tabPix" onclick="setPayMethod('pix')">
+            <span class="pay-tab-icon">🔑</span>
+            <div class="pay-tab-info"><h4>PIX</h4><p>Aprovação imediata<br>{{ pix_discount_pct }}% de desconto</p></div>
+            <div class="pay-indicator"></div>
+          </div>
+          <div class="pay-tab" id="tabCard" onclick="setPayMethod('card')">
+            <span class="pay-tab-icon">💳</span>
+            <div class="pay-tab-info"><h4>Cartão de Crédito</h4><p>Até {{ max_installments }}x sem juros</p></div>
+            <div class="pay-indicator"></div>
+          </div>
+        </div>
+
+        <div class="pix-panel active" id="pixPanel">
+          <div class="pix-discount-badge">✦ {{ pix_discount_pct }}% de desconto aplicado no PIX</div>
+          <div class="pix-info-box">
+            <span class="pix-icon-big">⚡</span>
+            <div>
+              <h4>Pague com PIX — Rápido e Seguro</h4>
+              <p>Ao finalizar o pedido você receberá o QR Code e a chave Copia e Cola. O pagamento é confirmado em até <strong>5 minutos</strong>. Pedidos não pagos em <strong>30 minutos</strong> são cancelados automaticamente.</p>
+            </div>
+          </div>
+          <div class="pix-steps">
+            <div class="pix-step"><div class="pix-step-num">1</div>Clique em "Finalizar Pedido"</div>
+            <div class="pix-step"><div class="pix-step-num">2</div>Escaneie o QR Code ou copie a chave</div>
+            <div class="pix-step"><div class="pix-step-num">3</div>Confirme o pagamento no seu banco</div>
+            <div class="pix-step"><div class="pix-step-num">4</div>Pedido separado e enviado em até 2h úteis</div>
+          </div>
+        </div>
+
+        <div class="card-panel" id="cardPanel">
+          <div class="card-visual-wrapper">
+            <div class="credit-card" id="creditCardVisual">
+              <div class="card-chip"><span></span><span></span><span></span><span></span></div>
+              <div class="card-number-display" id="displayNumber">•••• •••• •••• ••••</div>
+              <div class="card-bottom">
+                <div><div class="card-label-sm">Titular</div><div class="card-value-sm" id="displayName">SEU NOME</div></div>
+                <div><div class="card-label-sm">Validade</div><div class="card-value-sm" id="displayExpiry">MM/AA</div></div>
+                <div class="card-brand-icon" id="displayBrand">💳</div>
+              </div>
+            </div>
+          </div>
+          <div class="card-flags">
+            <span class="card-label-sm" style="margin-right:4px;">Aceito:</span>
+            <span class="card-flag active">VISA</span><span class="card-flag active">MASTER</span><span class="card-flag active">ELO</span><span class="card-flag active">AMEX</span>
+          </div>
+          <hr class="divider">
+          <div class="form-row single"><div class="field"><label>Número do Cartão</label><input type="text" id="cardNumber" placeholder="0000 0000 0000 0000" maxlength="19" oninput="formatCard(this)"><span class="field-icon" id="cardIcon">💳</span></div></div>
+          <div class="form-row single"><div class="field"><label>Nome impresso no cartão</label><input type="text" id="cardName" placeholder="NOME SOBRENOME" oninput="updateCardDisplay()" style="text-transform:uppercase;"></div></div>
+          <div class="form-row">
+            <div class="field"><label>Validade</label><input type="text" id="cardExpiry" placeholder="MM/AA" maxlength="5" oninput="formatExpiry(this)"></div>
+            <div class="field"><label>CVV</label><input type="text" id="cardCvv" placeholder="•••" maxlength="4" onfocus="flipCard(true)" onblur="flipCard(false)"><span class="field-icon">🔒</span></div>
+          </div>
+          <hr class="divider">
+          <div class="form-section-label">Parcelamento</div>
+          <div class="installments-grid" id="installmentsGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-submit-wrap">
+      <button class="btn-submit" id="submitBtn" onclick="submitOrder()">
+        <span>
+          <span class="btn-submit-text">🔒 FINALIZAR PEDIDO</span>
+          <span class="btn-loading"><span class="spinner"></span> PROCESSANDO...</span>
+        </span>
+      </button>
+      <p class="submit-note">🔐 Compra protegida por SSL 256-bit — Seus dados estão seguros</p>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <aside class="order-summary">
+    <div class="summary-panel">
+      <div class="summary-title">SEU PEDIDO <span id="itemCount">{{ products|length }} itens</span></div>
+
+      <div class="order-items" id="orderItemsList">
+        {% for p in products %}
+        <div class="order-item">
+          <div class="item-thumb">
+            {% if p.product.image %}
+              <img src="{{ p.product.image.url }}" alt="{{ p.product.name }}">
+            {% else %}
+              <div class="item-thumb-placeholder">🖼️</div>
+            {% endif %}
+          </div>
+          <div class="item-detail">
+            <div class="item-name">{{ p.product.name }}</div>
+            <div class="item-meta">
+              {% if p.size %}Tam: {{ p.size }}{% endif %}
+              {% if p.color %}{% if p.size %} · {% endif %}{{ p.color }}{% endif %}
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <span class="item-qty">x{{ p.qty }}</span>
+            <span class="item-price">R$ {{ p.product.price }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="coupon-row">
+        <input class="coupon-input" id="couponInput" type="text" placeholder="CÓDIGO DE CUPOM">
+        <button class="btn-coupon" onclick="applyCoupon()">APLICAR</button>
+      </div>
+
+      <div class="summary-lines">
+        <div class="summary-line"><span class="s-label">Subtotal</span><span class="s-val" id="subtotalVal">R$ {{ subtotal }}</span></div>
+        <div class="summary-line discount" id="discountLine" style="display:none;"><span class="s-label">🏷 Cupom</span><span class="s-val" id="discountVal">−R$ 0,00</span></div>
+        <div class="summary-line"><span class="s-label">Frete</span><span class="s-val" id="freteVal">R$ {{ frete_pac }}</span></div>
+        <div class="summary-line pix-disc" id="pixDiscLine"><span class="s-label">⚡ Desconto PIX {{ pix_discount_pct }}%</span><span class="s-val" id="pixDiscVal">−R$ 0,00</span></div>
+      </div>
+
+      <div class="summary-total">
+        <div>
+          <div class="total-label">Total</div>
+          <div class="total-val" id="totalVal">R$ 0,00</div>
+          <div class="total-installments" id="installInfo">ou até {{ max_installments }}x sem juros</div>
+        </div>
+      </div>
+
+      <div class="security-badges">
+        <div class="sec-badge"><span>🔒</span>SSL Seguro</div>
+        <div class="sec-badge"><span>✔</span>Compra Garantida</div>
+        <div class="sec-badge"><span>↩</span>Troca Fácil</div>
+      </div>
+    </div>
+  </aside>
+
+</main>
+{% endif %}
+
+<!-- SUCCESS OVERLAY -->
+<div class="success-overlay" id="successOverlay">
+  <div id="successPix" style="display:none;">
+    <div class="success-icon">⚡</div>
+    <h1 class="success-title">PEDIDO<span>CRIADO!</span></h1>
+    <p class="success-sub">Agora finalize o pagamento via PIX</p>
+    <div class="success-code" id="orderCode">MAV-0000000</div>
+    <div style="margin:20px 0 32px;">
+      <div class="pix-qr-box">🔑</div>
+      <div style="font-family:var(--font-b);font-weight:700;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);">Chave PIX (Copia e Cola)</div>
+      <div style="font-family:var(--font-h);font-size:14px;color:var(--text);margin-top:4px;word-break:break-all;max-width:500px;" id="pixKeyVal"></div>
+      <button class="btn-copy-pix" onclick="copyPixKey()">📋 COPIAR CHAVE PIX</button>
+    </div>
+    <p class="success-countdown">Expira em <span id="countdown">30:00</span></p>
+  </div>
+  <div id="successCard" style="display:none;">
+    <div class="success-icon">✅</div>
+    <h1 class="success-title">PEDIDO<span>APROVADO!</span></h1>
+    <p class="success-sub">Pagamento confirmado com sucesso</p>
+    <div class="success-code" id="orderCodeCard">MAV-0000000</div>
+    <p style="font-family:var(--font-b);font-size:15px;color:var(--muted);max-width:420px;line-height:1.7;margin-bottom:28px;">Um e-mail de confirmação foi enviado. Seu pedido será separado e enviado em até <strong style="color:var(--chrome);">2 dias úteis</strong>.</p>
+    <a href="/{{ username }}/" class="btn-submit" style="max-width:300px;display:inline-block;text-decoration:none;text-align:center;"><span><span class="btn-submit-text">← VOLTAR À LOJA</span></span></a>
+  </div>
+</div>
+
+<script>
+const USERNAME        = "{{ username }}";
+const SUBTOTAL        = parseFloat("{{ subtotal|default:'0' }}");
+const FRETE_PAC       = parseFloat("{{ frete_pac }}");
+const FRETE_SEDEX     = parseFloat("{{ frete_sedex }}");
+const PIX_DISC_PCT    = parseFloat("{{ pix_discount_pct }}") / 100;
+const MAX_INSTALL     = parseInt("{{ max_installments }}");
+const FREE_SHIP_MIN   = parseFloat("{{ free_ship_min }}");
+
+// Cart items vindos da sessão Django
+const CART_ITEMS = [
+  {% for p in products %}
+  { sku: "{{ p.product.sku }}", qty: {{ p.qty }}, size: "{{ p.size }}", color: "{{ p.color }}" },
+  {% endfor %}
+];
+
+let currentMethod   = 'pix';
+let selectedInstall = 1;
+let couponDiscount  = 0;
+let couponCode      = '';
+let currentFrete    = FRETE_PAC;
+let pixCdInterval;
+
+// ─── CURSOR ───────────────────────────────────────────────────────────────────
+const cursor=document.getElementById('cursor'),trail=document.getElementById('cursorTrail');
+let mx=0,my=0,tx=0,ty=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px';});
+(function tl(){tx+=(mx-tx)*.12;ty+=(my-ty)*.12;trail.style.left=tx+'px';trail.style.top=ty+'px';requestAnimationFrame(tl);})();
+document.addEventListener('mousedown',()=>{cursor.style.width='34px';cursor.style.height='34px';});
+document.addEventListener('mouseup',()=>{cursor.style.width='18px';cursor.style.height='18px';});
+
+// ─── PROGRESS ─────────────────────────────────────────────────────────────────
+window.addEventListener('scroll',()=>{const p=document.getElementById('scrollProg');p.style.width=(scrollY/(document.documentElement.scrollHeight-innerHeight)*100)+'%';});
+
+// ─── PARTICLES ────────────────────────────────────────────────────────────────
+const pCont=document.getElementById('particles');
+function createParticle(){const p=document.createElement('div');p.className='particle';const s=Math.random()*3+1,dur=Math.random()*14+8,red=Math.random()>.5;p.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s}px;background:${red?'#c80018':'#b8b8c2'};animation-duration:${dur}s;animation-delay:${Math.random()*4}s`;pCont.appendChild(p);setTimeout(()=>p.remove(),(dur+4)*1000);}
+setInterval(createParticle,600);for(let i=0;i<12;i++)setTimeout(createParticle,i*150);
+
+// ─── PANEL TOGGLE ─────────────────────────────────────────────────────────────
+function togglePanel(id){document.getElementById(id).classList.toggle('open');}
+
+// ─── TOTALS ───────────────────────────────────────────────────────────────────
+function calcTotal(){
+  const frete = SUBTOTAL >= FREE_SHIP_MIN ? 0 : currentFrete;
+  const afterCoupon = SUBTOTAL - couponDiscount;
+  const pixD = currentMethod==='pix' ? afterCoupon * PIX_DISC_PCT : 0;
+  const total = afterCoupon - pixD + frete;
+  return {frete, pixD, total, afterCoupon};
+}
+
+function updateTotals(){
+  const {frete, pixD, total} = calcTotal();
+  document.getElementById('freteVal').textContent = frete===0 ? '🎁 GRÁTIS' : `R$ ${frete.toFixed(2).replace('.',',')}`;
+  document.getElementById('pixDiscVal').textContent = '−R$ '+pixD.toFixed(2).replace('.',',');
+  document.getElementById('totalVal').textContent = 'R$ '+total.toLocaleString('pt-BR',{minimumFractionDigits:2});
+  document.getElementById('pixDiscLine').classList.toggle('visible',currentMethod==='pix');
+  if(currentMethod==='card' && selectedInstall>1){
+    document.getElementById('installInfo').textContent = `${selectedInstall}x de R$ ${(total/selectedInstall).toFixed(2).replace('.',',')} sem juros`;
+  } else {
+    document.getElementById('installInfo').textContent = `ou até ${MAX_INSTALL}x sem juros no cartão`;
+  }
+  renderInstallments();
+}
+
+function renderInstallments(){
+  const {total}=calcTotal();
+  const grid=document.getElementById('installmentsGrid');
+  if(!grid)return;
+  grid.innerHTML='';
+  for(let n=1;n<=MAX_INSTALL;n++){
+    const val=total/n,isFree=n<=3,el=document.createElement('div');
+    el.className='installment-opt'+(n===selectedInstall?' selected':'');
+    el.innerHTML=`<div class="inst-n">${n}x</div><div class="inst-val">R$ ${val.toFixed(2).replace('.',',')} <span>${isFree?'sem juros':'+juros'}</span></div>`;
+    el.onclick=()=>{selectedInstall=n;document.querySelectorAll('.installment-opt').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');updateTotals();};
+    grid.appendChild(el);
+  }
+}
+
+function setPayMethod(m){
+  currentMethod=m;
+  document.getElementById('tabPix').classList.toggle('active',m==='pix');
+  document.getElementById('tabCard').classList.toggle('active',m==='card');
+  document.getElementById('pixPanel').classList.toggle('active',m==='pix');
+  document.getElementById('cardPanel').classList.toggle('active',m==='card');
+  updateTotals();
+}
+
+// ─── FRETE ────────────────────────────────────────────────────────────────────
+document.getElementById('shippingOptions')?.addEventListener('change',e=>{
+  currentFrete=e.target.value==='sedex'?FRETE_SEDEX:FRETE_PAC;
+  document.querySelectorAll('#shippingOptions .installment-opt').forEach(opt=>{
+    opt.classList.toggle('selected',opt.querySelector('input').value===e.target.value);
+  });
+  updateTotals();
+});
+
+// ─── CARD FORMATTING ──────────────────────────────────────────────────────────
+function formatCard(input){let v=input.value.replace(/\D/g,'').substring(0,16);input.value=v.replace(/(.{4})/g,'$1 ').trim();document.getElementById('displayNumber').textContent=(v.padEnd(16,'•')).replace(/(.{4})/g,'$1 ').trim();detectBrand(v);}
+function detectBrand(n){let brand='💳';if(/^4/.test(n))brand='💙';else if(/^5[1-5]/.test(n))brand='🟠';else if(/^3[47]/.test(n))brand='🟩';document.getElementById('displayBrand').textContent=brand;document.getElementById('cardIcon').textContent=brand;}
+function formatExpiry(input){let v=input.value.replace(/\D/g,'');if(v.length>=2)v=v.substring(0,2)+'/'+v.substring(2,4);input.value=v;document.getElementById('displayExpiry').textContent=v||'MM/AA';}
+function updateCardDisplay(){const n=document.getElementById('cardName').value.toUpperCase()||'SEU NOME';document.getElementById('displayName').textContent=n.substring(0,22);}
+function flipCard(f){document.getElementById('creditCardVisual').style.transform=f?'perspective(1000px) rotateY(180deg)':'';}
+
+// ─── CEP ──────────────────────────────────────────────────────────────────────
+function lookupCEP(){
+  const cep=document.getElementById('cep').value.replace(/\D/g,'');
+  if(cep.length!==8){alert('CEP inválido');return;}
+  const btn=document.querySelector('.btn-cep');btn.textContent='BUSCANDO...';
+  fetch(`/api/cep/${cep}/`).then(r=>r.json()).then(d=>{
+    if(!d.erro){
+      document.getElementById('street').value=d.logradouro||'';
+      document.getElementById('district').value=d.bairro||'';
+      document.getElementById('city').value=d.localidade||'';
+      document.getElementById('state').value=d.uf||'';
+    } else {alert('CEP não encontrado');}
+  }).catch(()=>alert('Erro ao buscar CEP')).finally(()=>btn.textContent='BUSCAR CEP ›');
+}
+
+// ─── MASKS ────────────────────────────────────────────────────────────────────
+document.getElementById('cpf')?.addEventListener('input',function(){let v=this.value.replace(/\D/g,'').substring(0,11);v=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');this.value=v;});
+document.getElementById('cep')?.addEventListener('input',function(){let v=this.value.replace(/\D/g,'').substring(0,8);if(v.length>5)v=v.substring(0,5)+'-'+v.substring(5);this.value=v;});
+document.getElementById('phone')?.addEventListener('input',function(){let v=this.value.replace(/\D/g,'').substring(0,11);v=v.replace(/^(\d{2})(\d)/,'($1) $2').replace(/(\d{4,5})(\d{4})$/,'$1-$2');this.value=v;});
+document.getElementById('birthdate')?.addEventListener('input',function(){let v=this.value.replace(/\D/g,'').substring(0,8);v=v.replace(/(\d{2})(\d)/,'$1/$2').replace(/(\d{2})(\d)/,'$1/$2');this.value=v;});
+
+// ─── CUPOM ────────────────────────────────────────────────────────────────────
+function applyCoupon(){
+  const code=document.getElementById('couponInput').value.trim();
+  if(!code)return;
+  fetch('/api/coupon/validate/',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')},body:JSON.stringify({code})})
+    .then(r=>r.json())
+    .then(d=>{
+      if(d.valid){
+        couponCode=code;
+        couponDiscount=SUBTOTAL*(parseFloat(d.discount_pct)/100);
+        document.getElementById('discountLine').style.display='flex';
+        document.getElementById('discountVal').textContent='−R$ '+couponDiscount.toFixed(2).replace('.',',');
+        const btn=document.querySelector('.btn-coupon');btn.textContent='✓ APLICADO';btn.style.color='var(--success)';btn.style.borderColor='var(--success)';
+        updateTotals();
+      } else {
+        alert(d.error||'Cupom inválido');
+      }
+    });
+}
+
+// ─── SUBMIT ───────────────────────────────────────────────────────────────────
+function validateForm(){
+  let ok=true;
+  ['firstName','lastName','email','cpf'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el&&!el.value.trim()){el.classList.add('error');ok=false;}
+    else if(el)el.classList.remove('error');
+  });
+  if(currentMethod==='card'){
+    const num=document.getElementById('cardNumber')?.value.replace(/\s/g,'')||'';
+    if(num.length<16){document.getElementById('cardNumber').classList.add('error');ok=false;}
+    if(!document.getElementById('cardExpiry')?.value.includes('/')){document.getElementById('cardExpiry').classList.add('error');ok=false;}
+    const cvv=document.getElementById('cardCvv')?.value||'';
+    if(cvv.length<3){document.getElementById('cardCvv').classList.add('error');ok=false;}
+  }
+  return ok;
+}
+
+// ─── MERCADO PAGO — Tokenização segura do cartão (PCI Compliant) ──────────────
+// A chave pública é segura para expor no frontend (não é o Access Token).
+// Configure MP_PUBLIC_KEY no settings.py e passe-a ao template via contexto.
+const MP_PUBLIC_KEY = "{{ mp_public_key|default:'' }}";
+let mpInstance = null;
+
+function _initMP() {
+  if (MP_PUBLIC_KEY && typeof MercadoPago !== 'undefined' && !mpInstance) {
+    mpInstance = new MercadoPago(MP_PUBLIC_KEY);
+  }
+}
+_initMP();
+
+async function _getCardToken() {
+  // Modo dev/teste: sem chave pública configurada usa token fictício (só funciona em sandbox).
+  if (!MP_PUBLIC_KEY || !mpInstance) {
+    console.warn('[MP] MP_PUBLIC_KEY não configurada — usando DEV_TOKEN. Configure em settings.py para produção.');
+    return 'DEV_TOKEN';
+  }
+  const rawNumber = document.getElementById('cardNumber')?.value.replace(/\s/g,'') || '';
+  const expiry    = (document.getElementById('cardExpiry')?.value || '').split('/');
+  const expMonth  = expiry[0] || '';
+  const expYear   = expiry[1] ? (expiry[1].length===2 ? '20'+expiry[1] : expiry[1]) : '';
+  try {
+    const result = await mpInstance.createCardToken({
+      cardNumber:           rawNumber,
+      cardholderName:       document.getElementById('cardName')?.value.trim() || '',
+      cardExpirationMonth:  expMonth,
+      cardExpirationYear:   expYear,
+      securityCode:         document.getElementById('cardCvv')?.value || '',
+      identificationType:   'CPF',
+      identificationNumber: document.getElementById('cpf')?.value.replace(/\D/g,'') || '',
+    });
+    return result.id;
+  } catch(err) {
+    console.error('[MP] Erro ao tokenizar cartão:', err);
+    const msg = err?.cause?.[0]?.description || 'Dados do cartão inválidos. Verifique e tente novamente.';
+    throw new Error(msg);
+  }
+}
+
+// ─── SUBMIT ───────────────────────────────────────────────────────────────────
+async function submitOrder(){
+  if(!validateForm()){
+    ['panelIdentity','panelShipping','panelPayment'].forEach(id=>document.getElementById(id).classList.add('open'));
+    document.querySelector('.error')?.scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+
+  const badge = document.getElementById('cartBadge') || { textContent: CART_ITEMS.length > 0 ? '1' : '0' };
+  if (CART_ITEMS.length === 0) {
+    alert('Seu carrinho está vazio.');
+    return;
+  }
+
+  const btn=document.getElementById('submitBtn');
+  btn.classList.add('loading'); btn.disabled=true;
+
+  const shippingMethod = document.querySelector('input[name="frete"]:checked')?.value || 'pac';
+
+  // Obtém token real via MercadoPago.js — o número bruto nunca chega ao servidor Django
+  let card_token = '';
+  if (currentMethod === 'card') {
+    try {
+      card_token = await _getCardToken();
+    } catch(err) {
+      btn.classList.remove('loading'); btn.disabled=false;
+      alert(err.message || 'Erro ao processar dados do cartão.');
+      return;
+    }
+  }
+
+  const payload = {
+    first_name:      document.getElementById('firstName').value.trim(),
+    last_name:       document.getElementById('lastName').value.trim(),
+    email:           document.getElementById('email').value.trim(),
+    phone:           document.getElementById('phone').value.trim(),
+    cpf:             document.getElementById('cpf').value.trim(),
+    cep:             document.getElementById('cep').value.trim(),
+    street:          document.getElementById('street').value.trim(),
+    number:          document.getElementById('number').value.trim(),
+    complement:      document.getElementById('complement').value.trim(),
+    district:        document.getElementById('district').value.trim(),
+    city:            document.getElementById('city').value.trim(),
+    state:           document.getElementById('state').value,
+    payment_method:  currentMethod,
+    shipping_method: shippingMethod,
+    installments:    selectedInstall,
+    coupon_code:     couponCode,
+    card_token:      card_token,
+  };
+
+  fetch(`/${USERNAME}/checkout/`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+    body: JSON.stringify(payload),
+  })
+  .then(r => r.json())
+  .then(d => {
+    btn.classList.remove('loading'); btn.disabled = false;
+    if(d.error){ alert('Erro: ' + d.error); return; }
+    showSuccess(d);
+  })
+  .catch(err => {
+    btn.classList.remove('loading'); btn.disabled = false;
+    alert('Falha na conexão. Tente novamente.');
+    console.error(err);
+  });
+}
+ 
+
+function showSuccess(data){
+  const overlay=document.getElementById('successOverlay');
+  overlay.classList.add('show');
+  if(data.pix_key||currentMethod==='pix'){
+    document.getElementById('successPix').style.display='block';
+    document.getElementById('orderCode').textContent=data.order_code;
+    document.getElementById('pixKeyVal').textContent=data.pix_key||'(QR Code gerado — verifique seu e-mail)';
+    startCountdown();
+  } else {
+    document.getElementById('successCard').style.display='block';
+    document.getElementById('orderCodeCard').textContent=data.order_code;
+  }
+}
+
+function startCountdown(){
+  let secs=30*60;
+  pixCdInterval=setInterval(()=>{
+    secs--;
+    const m=Math.floor(secs/60).toString().padStart(2,'0'),s=(secs%60).toString().padStart(2,'0');
+    const el=document.getElementById('countdown');
+    if(el)el.textContent=m+':'+s;
+    if(secs<=0){clearInterval(pixCdInterval);if(el)el.textContent='EXPIRADO';}
+  },1000);
+}
+
+function copyPixKey(){
+  const key=document.getElementById('pixKeyVal').textContent;
+  navigator.clipboard.writeText(key).then(()=>{
+    const btn=document.querySelector('.btn-copy-pix');
+    btn.textContent='✓ COPIADO!';btn.style.color='var(--success)';btn.style.borderColor='var(--success)';
+    setTimeout(()=>{btn.textContent='📋 COPIAR CHAVE PIX';btn.style.color='';btn.style.borderColor='';},3000);
+  });
+}
+
+function getCookie(name){let cv=null;if(document.cookie&&document.cookie!==''){document.cookie.split(';').forEach(c=>{c=c.trim();if(c.startsWith(name+'='))cv=decodeURIComponent(c.slice(name.length+1));});}return cv;}
+
+// CORREÇÃO: badge do carrinho (navbar da home) sincronizado com a sessão real
+function refreshCartBadge(){
+  fetch(`/${USERNAME}/api/cart/`)
+    .then(r => r.json())
+    .then(d => {
+      const badge = document.getElementById('cartBadge');
+      if (badge) badge.textContent = d.count || 0;
+    })
+    .catch(() => {});
+}
+ 
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+updateTotals();
+setPayMethod('pix');
+document.getElementById('panelIdentity').classList.add('open');
+refreshCartBadge(); // garante badge atualizado ao entrar no checkout
+
+
+</script>
+</body>
+</html>

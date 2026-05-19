@@ -1,0 +1,494 @@
+{% load static %}<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="description" content="Catálogo MAVERICK GEAR — Explore toda a coleção de roupas e acessórios rock. Filtre por tipo, categoria e preço.">
+<meta name="theme-color" content="#c80018">
+<title>Catálogo — MAVERICK GEAR</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,300;0,400;0,600;0,700;0,800;0,900;1,400&family=Teko:wght@400;500;600;700&display=swap');
+:root{--crimson:#c80018;--dark:#080808;--darker:#030303;--card-bg:#0d0d0d;--card-brd:#1a1a1a;--text:#ffffff;--muted:#888894;--dim:#3e3e48;--success:#00c853;--font-d:'Anton',sans-serif;--font-h:'Teko',sans-serif;--font-b:'Barlow Condensed',sans-serif}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{background:var(--darker);color:var(--text);font-family:var(--font-b);cursor:none;overflow-x:hidden}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--darker)}::-webkit-scrollbar-thumb{background:var(--crimson);border-radius:2px}
+.cursor{position:fixed;width:18px;height:18px;border:1.5px solid var(--crimson);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .15s,height .15s,border-color .15s;mix-blend-mode:screen}
+#prog{position:fixed;top:0;left:0;height:2px;background:var(--crimson);z-index:10000;width:0;box-shadow:0 0 8px rgba(200,0,24,.7);transition:width .1s}
+#particles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.particle{position:absolute;border-radius:50%;animation:floatP linear infinite;opacity:0}
+@keyframes floatP{0%{opacity:0;transform:translateY(100vh) scale(0)}10%{opacity:.5}90%{opacity:.2}100%{opacity:0;transform:translateY(-10vh) scale(1.5)}}
+
+/* NAVBAR */
+.navbar{position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:20px 52px;background:rgba(3,3,3,.92);backdrop-filter:blur(24px);border-bottom:1px solid rgba(200,0,24,.12);transition:all .3s}
+.navbar.scrolled{padding:13px 52px;background:rgba(3,3,3,.99);border-bottom-color:rgba(200,0,24,.35)}
+.nav-brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.brand-logo{font-size:18px;filter:drop-shadow(0 0 6px var(--crimson));animation:logoPulse 3s ease-in-out infinite}
+@keyframes logoPulse{0%,100%{filter:drop-shadow(0 0 6px var(--crimson))}50%{filter:drop-shadow(0 0 20px var(--crimson)) brightness(1.4)}}
+.brand-name{font-family:var(--font-d);font-size:22px;letter-spacing:6px;color:var(--text)}
+.brand-name span{color:var(--crimson)}
+.nav-actions{display:flex;align-items:center;gap:20px}
+.nav-back{color:var(--muted);font-family:var(--font-b);font-weight:700;font-size:10px;letter-spacing:3px;text-transform:uppercase;text-decoration:none;transition:color .25s}
+.nav-back:hover{color:var(--text)}
+.nav-cart-btn{position:relative;background:none;border:1px solid var(--card-brd);padding:8px 16px;color:var(--muted);font-family:var(--font-b);font-weight:700;font-size:10px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .3s;display:flex;align-items:center;gap:8px}
+.nav-cart-btn:hover{border-color:var(--crimson);color:var(--text)}
+.cart-badge{background:var(--crimson);color:#fff;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px}
+
+/* PAGE HEADER */
+.catalog-header{padding:110px 52px 60px;position:relative;z-index:1;background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(200,0,24,.07) 0%,transparent 70%);border-bottom:1px solid var(--card-brd)}
+.catalog-header-inner{max-width:1360px;margin:0 auto;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.catalog-eyebrow{font-family:var(--font-b);font-weight:700;font-size:9px;letter-spacing:6px;text-transform:uppercase;color:var(--crimson);margin-bottom:10px}
+.catalog-title{font-family:var(--font-d);font-size:clamp(56px,9vw,104px);line-height:.85;color:var(--text)}
+.catalog-title span{color:var(--crimson)}
+.catalog-count{font-family:var(--font-b);font-size:13px;color:var(--dim);margin-top:14px}
+.catalog-count strong{color:var(--muted)}
+
+/* SEARCH BAR */
+.search-wrap{position:relative;min-width:300px;max-width:400px;flex:1}
+.search-input{width:100%;background:transparent;border:1px solid var(--card-brd);color:var(--text);font-family:var(--font-b);font-weight:600;font-size:15px;padding:14px 48px 14px 18px;outline:none;transition:border-color .25s;letter-spacing:.5px}
+.search-input::placeholder{color:var(--dim);font-weight:400}
+.search-input:focus{border-color:rgba(200,0,24,.5)}
+.search-icon{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--dim);font-size:16px;pointer-events:none}
+.search-clear{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--dim);cursor:pointer;font-size:14px;display:none;padding:4px;transition:color .2s}
+.search-clear:hover{color:var(--crimson)}
+.search-clear.show{display:block}
+
+/* LAYOUT */
+.catalog-body{position:relative;z-index:1;max-width:1360px;margin:0 auto;padding:40px 52px 80px;display:grid;grid-template-columns:240px 1fr;gap:40px;align-items:start}
+
+/* SIDEBAR FILTROS */
+.sidebar{position:sticky;top:90px}
+.filter-section{margin-bottom:32px}
+.filter-title{font-family:var(--font-b);font-weight:700;font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--crimson);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--card-brd);display:flex;align-items:center;justify-content:space-between}
+.filter-clear{font-size:8px;color:var(--dim);cursor:pointer;letter-spacing:1px;transition:color .2s;text-transform:uppercase;font-weight:600}
+.filter-clear:hover{color:var(--crimson)}
+.filter-chips{display:flex;flex-direction:column;gap:4px}
+.chip{padding:10px 14px;background:transparent;border:1px solid transparent;color:var(--muted);font-family:var(--font-b);font-weight:600;font-size:13px;cursor:pointer;transition:all .25s;text-align:left;display:flex;align-items:center;justify-content:space-between;letter-spacing:.5px}
+.chip:hover{border-color:var(--card-brd);color:var(--text)}
+.chip.active{border-color:rgba(200,0,24,.4);color:var(--text);background:rgba(200,0,24,.06)}
+.chip-count{font-size:10px;color:var(--dim);font-family:var(--font-b)}
+.chip.active .chip-count{color:var(--crimson)}
+
+/* ORDENAÇÃO */
+.sort-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.result-info{font-family:var(--font-b);font-size:13px;color:var(--dim)}
+.result-info strong{color:var(--muted)}
+.sort-select{background:var(--card-bg);border:1px solid var(--card-brd);color:var(--muted);font-family:var(--font-b);font-weight:600;font-size:13px;padding:8px 14px;outline:none;cursor:pointer;-webkit-appearance:none;appearance:none;padding-right:28px}
+.sort-select-wrap{position:relative}
+.sort-select-wrap::after{content:'▼';position:absolute;right:10px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--dim);font-size:9px}
+
+/* GRID */
+.products-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--card-brd);border:1px solid var(--card-brd)}
+.products-grid.two-col{grid-template-columns:repeat(2,1fr)}
+
+/* CARD */
+.produto-card{position:relative;background:var(--card-bg);overflow:hidden;transition:transform .5s cubic-bezier(.23,1,.32,1),background .3s,box-shadow .5s;display:block;text-decoration:none;color:inherit}
+.produto-card::after{content:'';position:absolute;inset:0;border:1px solid transparent;transition:border-color .35s;pointer-events:none;z-index:2}
+.produto-card:hover{transform:translateY(-6px) scale(1.006);background:#101010;box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 0 1px rgba(200,0,24,.2)}
+.produto-card:hover::after{border-color:rgba(200,0,24,.4)}
+.card-glow{position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--crimson),transparent);transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.23,1,.32,1);z-index:3}
+.produto-card:hover .card-glow{transform:scaleX(1)}
+.card-visual{height:260px;display:flex;align-items:center;justify-content:center;padding:16px;background:#080808;border-bottom:1px solid var(--card-brd);overflow:hidden;position:relative}
+.card-visual img{width:100%;height:100%;object-fit:contain;transition:transform .55s cubic-bezier(.23,1,.32,1),filter .3s;filter:drop-shadow(0 6px 20px rgba(200,0,24,.12))}
+.produto-card:hover .card-visual img{transform:scale(1.06) translateY(-4px);filter:drop-shadow(0 12px 36px rgba(200,0,24,.4))}
+.card-overlay-cta{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(0deg,rgba(200,0,24,.9) 0%,rgba(200,0,24,0) 100%);padding:40px 20px 16px;display:flex;align-items:flex-end;justify-content:center;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s;z-index:4}
+.produto-card:hover .card-overlay-cta{opacity:1;transform:translateY(0)}
+.overlay-cta-text{font-family:var(--font-b);font-weight:700;font-size:10px;letter-spacing:4px;text-transform:uppercase;color:#fff}
+.card-badge{position:absolute;top:0;right:0;z-index:10;font-family:var(--font-b);font-weight:700;font-size:9px;letter-spacing:2px;text-transform:uppercase;padding:5px 12px;background:var(--crimson);color:#fff}
+.card-badge.new-badge{background:var(--text);color:var(--darker)}
+.card-info{padding:22px 20px 20px}
+.card-category{font-family:var(--font-b);font-weight:700;font-size:8px;letter-spacing:4px;text-transform:uppercase;color:var(--dim);margin-bottom:2px}
+.card-tipo-tag{display:inline-block;font-family:var(--font-b);font-weight:700;font-size:7px;letter-spacing:3px;text-transform:uppercase;color:var(--crimson);border:1px solid rgba(200,0,24,.3);padding:1px 7px;margin-bottom:7px}
+.card-name{font-family:var(--font-h);font-weight:600;font-size:22px;letter-spacing:1px;color:var(--text);margin-bottom:6px;line-height:1.05}
+.card-desc{font-family:var(--font-b);font-weight:400;font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:16px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-footer{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.card-price{display:flex;flex-direction:column}
+.price-old{font-family:var(--font-b);font-weight:600;font-size:11px;color:var(--dim);text-decoration:line-through}
+.price-new{font-family:var(--font-d);font-size:26px;line-height:1;color:var(--text)}
+.card-arrow{font-family:var(--font-b);font-weight:700;font-size:9px;letter-spacing:2px;color:var(--dim);transition:color .3s,transform .3s;text-transform:uppercase}
+.produto-card:hover .card-arrow{color:var(--crimson);transform:translateX(4px)}
+
+/* EMPTY STATE */
+.empty-state{grid-column:1/-1;padding:80px 40px;text-align:center;color:var(--muted);font-family:var(--font-b)}
+.empty-icon{font-size:56px;display:block;margin-bottom:20px;opacity:.4}
+.empty-title{font-family:var(--font-d);font-size:36px;color:var(--text);margin-bottom:12px;opacity:.5}
+.empty-sub{font-size:15px;letter-spacing:1px;margin-bottom:24px}
+.btn-reset{padding:12px 28px;background:transparent;border:1px solid rgba(200,0,24,.4);color:var(--crimson);font-family:var(--font-b);font-weight:700;font-size:10px;letter-spacing:3px;text-transform:uppercase;cursor:pointer;transition:all .3s}
+.btn-reset:hover{background:rgba(200,0,24,.08)}
+
+/* TOAST */
+.toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--dark);border:1px solid var(--card-brd);border-left:3px solid var(--crimson);color:var(--text);font-family:var(--font-b);font-weight:700;font-size:12px;letter-spacing:2px;text-transform:uppercase;padding:14px 28px;z-index:8000;transition:transform .4s cubic-bezier(.23,1,.32,1),opacity .4s;opacity:0;display:flex;align-items:center;gap:10px}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.toast.success{border-left-color:var(--success)}
+
+/* REVEAL */
+.reveal-item{opacity:0;transform:translateY(30px);transition:opacity .6s ease,transform .6s cubic-bezier(.23,1,.32,1)}
+.reveal-item.revealed{opacity:1;transform:translateY(0)}
+
+@media(max-width:1100px){.catalog-body{grid-template-columns:200px 1fr;gap:28px}.products-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:768px){.navbar,.catalog-header{padding-left:20px;padding-right:20px}.catalog-body{grid-template-columns:1fr;padding:24px 20px 60px}.sidebar{position:relative;top:auto}.products-grid{grid-template-columns:1fr 1fr}.catalog-header-inner{flex-direction:column;align-items:flex-start}.search-wrap{max-width:100%;width:100%}.navbar.scrolled{padding:13px 20px}}
+@media(max-width:480px){.catalog-title{font-size:clamp(48px,14vw,72px)}}
+</style>
+<link rel="stylesheet" href="{% static 'style/premium.css' %}">
+<link rel="stylesheet" href="{% static 'style/responsive.css' %}">
+</head>
+<body>
+<div id="scrollProgress"></div>
+<div class="cursor" id="cursor"></div>
+<div id="prog"></div>
+<div id="particles"></div>
+<div class="toast" id="toast">✦ <span id="toastMsg"></span></div>
+
+<nav class="navbar" id="navbar">
+  <a href="/{{ username }}/" class="nav-brand">
+    <span class="brand-logo">✦</span>
+    <span class="brand-name">MAVERICK<span>.</span></span>
+  </a>
+  <div class="nav-actions">
+    <a href="/{{ username }}/" class="nav-back">← Home</a>
+    <!-- ALTERAÇÃO 1: onclick="openCart()" em vez de goToCart() -->
+    <button class="nav-cart-btn" onclick="openCart()">🛒 Carrinho <span class="cart-badge" id="cartBadge">0</span></button>
+  </div>
+</nav>
+
+<!-- CABEÇALHO -->
+<div class="catalog-header">
+  <div class="catalog-header-inner">
+    <div>
+      <div class="catalog-eyebrow">// Coleção Completa //</div>
+      <h1 class="catalog-title">TODO<br><span>O ARSENAL</span></h1>
+      <div class="catalog-count">Exibindo <strong id="visibleCount">{{ produtos|length }}</strong> de <strong>{{ produtos|length }}</strong> produtos</div>
+    </div>
+    <div class="search-wrap">
+      <input class="search-input" type="text" id="searchInput" placeholder="Buscar produto..." autocomplete="off" oninput="onSearch(this.value)">
+      <span class="search-icon" id="searchIcon">🔍</span>
+      <button class="search-clear" id="searchClear" onclick="clearSearch()">✕</button>
+    </div>
+  </div>
+</div>
+
+<div class="catalog-body">
+  <!-- MOBILE FILTER TOGGLE -->
+  <button class="mobile-filter-toggle" id="mobileFilterBtn" onclick="openFilterSheet()">
+    ⚙ FILTROS & ORDENAÇÃO
+  </button>
+
+  <!-- FILTER BOTTOM SHEET (mobile) -->
+  <div class="filter-sheet-overlay" id="filterSheetOverlay" onclick="closeFilterSheet()"></div>
+  <div class="filter-bottom-sheet" id="filterSheet">
+    <div class="filter-sheet-header">
+      <span class="filter-sheet-title">FILTROS</span>
+      <button class="filter-sheet-close" onclick="closeFilterSheet()">✕</button>
+    </div>
+    <div id="filterSheetContent"></div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebarFilters">
+
+    <!-- FILTRO: TIPO -->
+    <div class="filter-section">
+      <div class="filter-title">
+        Tipo de Peça
+        <span class="filter-clear" onclick="clearFilter('tipo')">Limpar</span>
+      </div>
+      <div class="filter-chips" id="tipoChips">
+        <button class="chip active" data-tipo="" onclick="setFilter('tipo','',this)">
+          Todos <span class="chip-count" id="cnt-tipo-all">{{ produtos|length }}</span>
+        </button>
+        {% for tipo_val, tipo_label in tipo_choices %}
+        <button class="chip" data-tipo="{{ tipo_val }}" onclick="setFilter('tipo','{{ tipo_val }}',this)">
+          {{ tipo_label }} <span class="chip-count" id="cnt-tipo-{{ tipo_val }}">0</span>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- FILTRO: CATEGORIA -->
+    <div class="filter-section">
+      <div class="filter-title">
+        Categoria
+        <span class="filter-clear" onclick="clearFilter('category')">Limpar</span>
+      </div>
+      <div class="filter-chips" id="categoryChips">
+        <button class="chip active" data-category="" onclick="setFilter('category','',this)">
+          Todas <span class="chip-count" id="cnt-cat-all">{{ produtos|length }}</span>
+        </button>
+        {% for cat in categorias %}
+        <button class="chip" data-category="{{ cat }}" onclick="setFilter('category','{{ cat }}',this)">
+          {{ cat }} <span class="chip-count" id="cnt-cat-{{ cat|slugify }}">0</span>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- FILTRO: DESCONTO -->
+    <div class="filter-section">
+      <div class="filter-title">Promoção</div>
+      <div class="filter-chips">
+        <button class="chip" id="discountChip" onclick="toggleDiscount(this)">
+          Só com desconto <span class="chip-count">🏷</span>
+        </button>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main>
+    <div class="sort-row">
+      <div class="result-info" id="resultInfo">Todos os produtos</div>
+      <div class="sort-select-wrap">
+        <select class="sort-select" onchange="setSort(this.value)">
+          <option value="default">Mais recentes</option>
+          <option value="price-asc">Menor preço</option>
+          <option value="price-desc">Maior preço</option>
+          <option value="name-asc">Nome A–Z</option>
+          <option value="discount">Maior desconto</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="products-grid" id="productsGrid">
+      {% for produto in produtos %}
+      <a href="/{{ username }}/produto/{{ produto.id }}/"
+         class="produto-card reveal-item"
+         data-name="{{ produto.name|lower }}"
+         data-desc="{{ produto.description|lower }}"
+         data-category="{{ produto.category }}"
+         data-tipo="{{ produto.tipo }}"
+         data-price="{{ produto.price }}"
+         data-price-old="{{ produto.price_old|default:'' }}"
+         data-discount="{{ produto.discount_pct }}"
+         data-index="{{ forloop.counter0 }}">
+        <div class="card-glow"></div>
+        {% if produto.badge %}
+          <div class="card-badge {% if produto.badge == 'NOVO' %}new-badge{% endif %}">{{ produto.badge }}</div>
+        {% elif produto.has_discount %}
+          <div class="card-badge">−{{ produto.discount_pct }}%</div>
+        {% endif %}
+        <div class="card-visual">
+          {% if produto.image %}
+            <img src="{{ produto.image.url }}" alt="{{ produto.name }}" loading="lazy">
+          {% else %}
+            <div style="font-size:52px;opacity:.25;">🖼️</div>
+          {% endif %}
+          <div class="card-overlay-cta"><span class="overlay-cta-text">VER DETALHES →</span></div>
+        </div>
+        <div class="card-info">
+          <div class="card-category">{{ produto.category }}</div>
+          {% if produto.tipo != 'outro' %}<div class="card-tipo-tag">{{ produto.get_tipo_display }}</div>{% endif %}
+          <div class="card-name">{{ produto.name }}</div>
+          <div class="card-desc">{{ produto.description }}</div>
+          <div class="card-footer">
+            <div class="card-price">
+              {% if produto.has_discount %}<span class="price-old">R$ {{ produto.price_old }}</span>{% endif %}
+              <span class="price-new">R$ {{ produto.price }}</span>
+            </div>
+            <span class="card-arrow">VER →</span>
+          </div>
+        </div>
+      </a>
+      {% empty %}
+      <div class="empty-state">
+        <span class="empty-icon">🛒</span>
+        <div class="empty-title">SEM PRODUTOS</div>
+        <p class="empty-sub">Nenhum produto cadastrado ainda.</p>
+        <a href="/admin/loja/produto/add/" style="color:var(--crimson);text-decoration:none;font-family:var(--font-b);font-size:12px;letter-spacing:2px;">Cadastrar primeiro produto →</a>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- EMPTY FILTERED -->
+    <div id="emptyFiltered" style="display:none;" class="empty-state" style="border:1px solid var(--card-brd);background:var(--card-bg);padding:60px 40px;text-align:center;margin-top:1px">
+      <span class="empty-icon">🔍</span>
+      <div class="empty-title">NADA AQUI</div>
+      <p class="empty-sub">Nenhum produto encontrado para esta busca.</p>
+      <button class="btn-reset" onclick="resetAll()">LIMPAR FILTROS</button>
+    </div>
+  </main>
+</div>
+
+<!-- ALTERAÇÃO 2: constantes obrigatórias para o _cart_modal -->
+<script>
+const USERNAME            = "{{ username }}";
+const FREE_SHIP_THRESHOLD = 299;
+</script>
+
+<!-- ALTERAÇÃO 3: inclui o modal do carrinho lateral -->
+{% include '_cart_modal.html' %}
+
+<script>
+// ─── DADOS DOS PRODUTOS (para filtro client-side) ─────────────────────────────
+const ALL_CARDS = Array.from(document.querySelectorAll('.produto-card'));
+const TOTAL = ALL_CARDS.length;
+
+let activeFilters = { tipo: '', category: '' };
+let onlyDiscount = false;
+let sortMode = 'default';
+let searchQuery = '';
+
+// ─── CURSOR ──────────────────────────────────────────────────────────────────
+const cursor = document.getElementById('cursor');
+let mx=0,my=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px';});
+document.querySelectorAll('a,button,.chip,.sort-select').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cursor.style.width='36px';cursor.style.height='36px';cursor.style.borderColor='#fff';});
+  el.addEventListener('mouseleave',()=>{cursor.style.width='18px';cursor.style.height='18px';cursor.style.borderColor='var(--crimson)';});
+});
+
+// ─── NAVBAR SCROLL ───────────────────────────────────────────────────────────
+window.addEventListener('scroll',()=>{
+  document.getElementById('navbar').classList.toggle('scrolled',scrollY>50);
+  document.getElementById('prog').style.width=(scrollY/(document.documentElement.scrollHeight-innerHeight)*100)+'%';
+});
+
+// ─── REVEAL ──────────────────────────────────────────────────────────────────
+const ro=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('revealed');ro.unobserve(e.target);}}),{threshold:.06,rootMargin:'0px 0px -30px 0px'});
+ALL_CARDS.forEach(c=>ro.observe(c));
+
+// ─── PARTICLES ───────────────────────────────────────────────────────────────
+const pCont=document.getElementById('particles');
+function createP(){const p=document.createElement('div');p.className='particle';const s=Math.random()*3+1,dur=Math.random()*14+8,red=Math.random()>.5;p.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s}px;background:${red?'#c80018':'#b8b8c2'};animation-duration:${dur}s;animation-delay:${Math.random()*4}s`;pCont.appendChild(p);setTimeout(()=>p.remove(),(dur+4)*1000);}
+setInterval(createP,600);for(let i=0;i<12;i++)setTimeout(createP,i*150);
+
+// ─── CONTAGEM POR FILTRO ─────────────────────────────────────────────────────
+function updateCounts(){
+  document.querySelectorAll('#tipoChips .chip').forEach(chip=>{
+    const t=chip.dataset.tipo;
+    const count=t===''?TOTAL:ALL_CARDS.filter(c=>c.dataset.tipo===t).length;
+    const span=chip.querySelector('.chip-count');
+    if(span)span.textContent=count;
+  });
+  document.querySelectorAll('#categoryChips .chip').forEach(chip=>{
+    const cat=chip.dataset.category;
+    const count=cat===''?TOTAL:ALL_CARDS.filter(c=>c.dataset.category===cat).length;
+    const span=chip.querySelector('.chip-count');
+    if(span)span.textContent=count;
+  });
+}
+
+// ─── FILTRO ──────────────────────────────────────────────────────────────────
+function setFilter(key, val, btn){
+  activeFilters[key]=val;
+  const group=key==='tipo'?'#tipoChips':'#categoryChips';
+  document.querySelectorAll(group+' .chip').forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active');
+  applyFilters();
+}
+
+function clearFilter(key){
+  activeFilters[key]='';
+  const group=key==='tipo'?'#tipoChips':'#categoryChips';
+  document.querySelectorAll(group+' .chip').forEach(c=>c.classList.remove('active'));
+  document.querySelector(group+' .chip[data-'+key+'=""]')?.classList.add('active');
+  applyFilters();
+}
+
+function toggleDiscount(btn){
+  onlyDiscount=!onlyDiscount;
+  btn.classList.toggle('active',onlyDiscount);
+  applyFilters();
+}
+
+function onSearch(val){
+  searchQuery=val.toLowerCase().trim();
+  document.getElementById('searchClear').classList.toggle('show',searchQuery.length>0);
+  document.getElementById('searchIcon').style.display=searchQuery?'none':'block';
+  applyFilters();
+}
+
+function clearSearch(){
+  document.getElementById('searchInput').value='';
+  searchQuery='';
+  document.getElementById('searchClear').classList.remove('show');
+  document.getElementById('searchIcon').style.display='block';
+  applyFilters();
+}
+
+function setSort(val){ sortMode=val; applyFilters(); }
+
+function resetAll(){
+  searchQuery='';
+  document.getElementById('searchInput').value='';
+  document.getElementById('searchClear').classList.remove('show');
+  activeFilters={tipo:'',category:''};
+  onlyDiscount=false;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  document.querySelector('#tipoChips .chip[data-tipo=""]')?.classList.add('active');
+  document.querySelector('#categoryChips .chip[data-category=""]')?.classList.add('active');
+  document.getElementById('discountChip').classList.remove('active');
+  applyFilters();
+}
+
+function applyFilters(){
+  let visible=[];
+  ALL_CARDS.forEach(card=>{
+    const name=card.dataset.name||'';
+    const desc=card.dataset.desc||'';
+    const tipo=card.dataset.tipo||'';
+    const category=card.dataset.category||'';
+    const hasDiscount=parseFloat(card.dataset.discount||0)>0;
+
+    let show=true;
+    if(activeFilters.tipo && tipo!==activeFilters.tipo) show=false;
+    if(activeFilters.category && category!==activeFilters.category) show=false;
+    if(onlyDiscount && !hasDiscount) show=false;
+    if(searchQuery && !name.includes(searchQuery) && !desc.includes(searchQuery) && !category.toLowerCase().includes(searchQuery)) show=false;
+
+    card.style.display=show?'block':'none';
+    if(show) visible.push(card);
+  });
+
+  const grid=document.getElementById('productsGrid');
+  const sorted=[...visible].sort((a,b)=>{
+    if(sortMode==='price-asc') return parseFloat(a.dataset.price)-parseFloat(b.dataset.price);
+    if(sortMode==='price-desc') return parseFloat(b.dataset.price)-parseFloat(a.dataset.price);
+    if(sortMode==='name-asc') return (a.dataset.name||'').localeCompare(b.dataset.name||'');
+    if(sortMode==='discount') return parseFloat(b.dataset.discount||0)-parseFloat(a.dataset.discount||0);
+    return parseInt(a.dataset.index)-parseInt(b.dataset.index);
+  });
+  sorted.forEach(card=>grid.appendChild(card));
+
+  const empty=document.getElementById('emptyFiltered');
+  empty.style.display=visible.length===0?'block':'none';
+
+  document.getElementById('visibleCount').textContent=visible.length;
+  let info='Todos os produtos';
+  if(searchQuery) info=`Resultados para "${searchQuery}"`;
+  else if(activeFilters.tipo||activeFilters.category) info='Filtrado';
+  document.getElementById('resultInfo').textContent=info+` — ${visible.length} produto${visible.length!==1?'s':''}`;
+}
+
+function showToast(msg,type=''){ const t=document.getElementById('toast'); document.getElementById('toastMsg').textContent=msg; t.className='toast show '+type; setTimeout(()=>{t.className='toast';},3200); }
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+updateCounts();
+applyFilters();
+
+// ─── MOBILE FILTER BOTTOM SHEET ─────────────────────────────────────────────
+function openFilterSheet(){
+  const sheet=document.getElementById('filterSheet');
+  const overlay=document.getElementById('filterSheetOverlay');
+  const content=document.getElementById('filterSheetContent');
+  const sidebar=document.getElementById('sidebarFilters');
+  if(sidebar&&content&&!content.hasChildNodes()){
+    content.innerHTML=sidebar.innerHTML;
+    content.querySelectorAll('.chip').forEach(chip=>{
+      const tipo=chip.dataset.tipo;const cat=chip.dataset.category;
+      if(typeof tipo!=='undefined')chip.onclick=()=>{setFilter('tipo',tipo,chip);content.querySelectorAll('[data-tipo] .chip, .chip[data-tipo]').forEach(c=>c.classList.remove('active'));chip.classList.add('active');};
+      if(typeof cat!=='undefined')chip.onclick=()=>{setFilter('category',cat,chip);content.querySelectorAll('[data-category] .chip, .chip[data-category]').forEach(c=>c.classList.remove('active'));chip.classList.add('active');};
+    });
+  }
+  sheet.classList.add('open');overlay.classList.add('open');document.body.style.overflow='hidden';
+}
+function closeFilterSheet(){
+  document.getElementById('filterSheet').classList.remove('open');
+  document.getElementById('filterSheetOverlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+</script>
+<script src="{% static 'style/premium.js' %}" defer></script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+{% extends 'gestao/base.html' %}
+{% block title %}Dashboard — Fernanda Gestão{% endblock %}
+{% block topbar_title %}Dashboard{% endblock %}
+{% block content %}
+<style>
+@media (max-width: 640px) {
+  .acoes-rapidas { flex-direction: column; }
+  .acoes-rapidas .btn { width: 100%; justify-content: center; }
+}
+</style>
+<div class="page-header">
+  <h1 class="page-title">Bom dia, Fernanda! 👋</h1>
+  <p class="page-sub">Resumo de hoje — {{ hoje|date:"d \d\e F \d\e Y" }}</p>
+</div>
+
+<!-- Stats -->
+<div class="row mb-24">
+  <div class="col-6 col-sm-3 d-flex">
+    <div class="stat-card w-100">
+      <div class="stat-icon green"><i class="bi bi-bag-fill"></i></div>
+      <div>
+        <div class="stat-value text-green">{{ total_vendas|floatformat:2 }}</div>
+        <div class="stat-label">Vendas hoje</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-sm-3 d-flex">
+    <div class="stat-card w-100">
+      <div class="stat-icon red"><i class="bi bi-receipt"></i></div>
+      <div>
+        <div class="stat-value text-red">{{ total_gastos|floatformat:2 }}</div>
+        <div class="stat-label">Gastos hoje</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-sm-3 d-flex">
+    <div class="stat-card w-100">
+      <div class="stat-icon {% if resultado >= 0 %}green{% else %}red{% endif %}">
+        <i class="bi bi-{% if resultado >= 0 %}graph-up-arrow{% else %}graph-down-arrow{% endif %}"></i>
+      </div>
+      <div>
+        <div class="stat-value {% if resultado >= 0 %}text-green{% else %}text-red{% endif %}">{{ resultado|floatformat:2 }}</div>
+        <div class="stat-label">Resultado hoje</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-sm-3 d-flex">
+    <div class="stat-card w-100">
+      <div class="stat-icon blue"><i class="bi bi-box-seam-fill"></i></div>
+      <div>
+        <div class="stat-value text-blue">{{ qtd_insumos }}</div>
+        <div class="stat-label">Itens em estoque</div>
+        {% if insumos_baixos > 0 %}
+        <div class="text-xs text-red mt-8">{{ insumos_baixos }} com estoque baixo</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Ações rápidas -->
+<div class="card mb-24">
+  <div class="card-header">
+    <span>⚡ Ações Rápidas</span>
+  </div>
+  <div class="card-body">
+    <div class="d-flex gap-12 flex-wrap acoes-rapidas">
+      <a href="{% url 'vendas' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nova Venda</a>
+      <a href="{% url 'insumos' %}" class="btn btn-ghost"><i class="bi bi-box-seam-fill"></i> Novo Insumo</a>
+      <a href="{% url 'gastos' %}" class="btn btn-ghost"><i class="bi bi-receipt"></i> Registrar Gasto</a>
+      <a href="{% url 'relatorios' %}" class="btn btn-ghost"><i class="bi bi-bar-chart-fill"></i> Ver Relatórios</a>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <!-- Últimas vendas -->
+  <div class="col-12 col-sm-6">
+    <div class="card mb-16">
+      <div class="card-header">
+        <span>🛍️ Últimas Vendas</span>
+        <a href="{% url 'vendas' %}" class="btn btn-ghost btn-sm">Ver todas</a>
+      </div>
+      {% if ultimas_vendas %}
+      <div class="overflow-x">
+        <table class="table">
+          <thead><tr>
+            <th>Produto</th><th>Total</th><th>Pagamento</th>
+          </tr></thead>
+          <tbody>
+            {% for v in ultimas_vendas %}
+            <tr>
+              <td class="fw-700">{{ v.insumo_nome|default:v.insumo.nome }}</td>
+              <td class="text-green fw-700">R$ {{ v.valor_total|floatformat:2 }}</td>
+              <td><span class="badge badge-{{ v.forma_pagamento }}">{{ v.get_forma_pagamento_display }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state"><i class="bi bi-bag"></i><p>Nenhuma venda hoje.</p></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Últimos gastos -->
+  <div class="col-12 col-sm-6">
+    <div class="card mb-16">
+      <div class="card-header">
+        <span>💸 Últimos Gastos</span>
+        <a href="{% url 'gastos' %}" class="btn btn-ghost btn-sm">Ver todos</a>
+      </div>
+      {% if ultimos_gastos %}
+      <div class="overflow-x">
+        <table class="table">
+          <thead><tr>
+            <th>Descrição</th><th>Valor</th><th>Categoria</th>
+          </tr></thead>
+          <tbody>
+            {% for g in ultimos_gastos %}
+            <tr>
+              <td class="fw-700">{{ g.descricao }}</td>
+              <td class="text-red fw-700">R$ {{ g.valor|floatformat:2 }}</td>
+              <td><span class="badge badge-{{ g.categoria }}">{{ g.get_categoria_display }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state"><i class="bi bi-receipt"></i><p>Nenhum gasto hoje.</p></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}<script>
+document.querySelector('.page-sub').textContent = `Resumo de hoje — ${new Date().toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'})}`;
+</script>{% endblock %}

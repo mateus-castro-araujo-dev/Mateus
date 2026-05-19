@@ -1,0 +1,2113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mateus Castro — Dev</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600&display=swap"
+    rel="stylesheet" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    :root {
+      --bg: #07090f;
+      --bg2: #0d1117;
+      --white: #eef1f8;
+      --dim: #6b7a99;
+      --blue: #2461f5;
+      --blue-soft: rgba(36, 97, 245, .12);
+      --line: rgba(255, 255, 255, .07);
+    }
+
+    html {
+      scroll-behavior: smooth
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--white);
+      overflow-x: hidden
+    }
+
+    ::-webkit-scrollbar {
+      width: 3px
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg)
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--blue);
+      border-radius: 3px
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.4rem 5vw;
+      transition: background .4s, padding .3s, border-color .4s;
+      border-bottom: 1px solid transparent;
+    }
+
+    nav.stuck {
+      background: rgba(7, 9, 15, .92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-color: var(--line);
+      padding: 1rem 5vw;
+    }
+
+    .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.5rem;
+      letter-spacing: .08em;
+      color: var(--white);
+      text-decoration: none
+    }
+
+    .logo em {
+      color: var(--blue);
+      font-style: normal;
+      margin-left: 5px
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none
+    }
+
+    .nav-links a {
+      font-size: .75rem;
+      font-weight: 500;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--dim);
+      text-decoration: none;
+      transition: color .2s
+    }
+
+    .nav-links a:hover {
+      color: var(--white)
+    }
+
+    .nav-hire {
+      font-size: .75rem;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--blue);
+      text-decoration: none;
+      border: 1px solid var(--blue);
+      padding: .4rem 1.1rem;
+      border-radius: 4px;
+      transition: background .2s, color .2s;
+    }
+
+    .nav-hire:hover {
+      background: var(--blue);
+      color: #fff
+    }
+
+    .burger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px
+    }
+
+    .burger span {
+      display: block;
+      width: 22px;
+      height: 1.5px;
+      background: var(--white);
+      transition: .3s;
+      border-radius: 2px
+    }
+
+    .burger.open span:nth-child(1) {
+      transform: translateY(6.5px) rotate(45deg)
+    }
+
+    .burger.open span:nth-child(2) {
+      opacity: 0
+    }
+
+    .burger.open span:nth-child(3) {
+      transform: translateY(-6.5px) rotate(-45deg)
+    }
+
+    .mob-menu {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 99;
+      background: rgba(7, 9, 15, .97);
+      backdrop-filter: blur(20px);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2.2rem;
+    }
+
+    .mob-menu.open {
+      display: flex
+    }
+
+    .mob-menu a {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.8rem;
+      letter-spacing: .06em;
+      color: var(--white);
+      text-decoration: none;
+      transition: color .2s
+    }
+
+    .mob-menu a:hover {
+      color: var(--blue)
+    }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      padding: 7rem 5vw 5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 60% 60% at 80% 20%, rgba(36, 97, 245, .13) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 50% at 10% 80%, rgba(36, 97, 245, .07) 0%, transparent 55%);
+    }
+
+    .hero-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 5rem;
+      align-items: center;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* HERO ESQUERDA */
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: .6rem;
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 1.4rem;
+    }
+
+    .hero-eyebrow::before {
+      content: '';
+      width: 24px;
+      height: 1px;
+      background: var(--blue)
+    }
+
+    .hero-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3.0rem, 9vw, 8.5rem);
+      line-height: .93;
+      letter-spacing: -.01em;
+    }
+
+    .hero-name .stroke {
+      -webkit-text-stroke: 1px rgba(255, 255, 255, .18);
+      color: transparent
+    }
+
+    .hero-desc {
+      font-family: 'Instrument Serif', serif;
+      font-style: italic;
+      font-size: clamp(.95rem, 1.6vw, 1.12rem);
+      color: var(--dim);
+      max-width: 400px;
+      line-height: 1.7;
+      margin: 1.4rem 0 1.8rem;
+    }
+
+    .hero-desc strong {
+      color: var(--white);
+      font-style: normal
+    }
+
+    /* SOCIAL PILLS */
+    .hero-socials {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .6rem;
+      margin-bottom: 1.8rem;
+    }
+
+    .social-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .55rem 1.15rem;
+      border-radius: 100px;
+      font-size: .76rem;
+      font-weight: 600;
+      letter-spacing: .03em;
+      text-decoration: none;
+      transition: transform .2s, box-shadow .2s, filter .2s;
+      white-space: nowrap;
+    }
+
+    .social-pill svg {
+      flex-shrink: 0
+    }
+
+    .social-pill:hover {
+      transform: translateY(-2px)
+    }
+
+    .sp-wa {
+      background: #128c3c;
+      color: #fff
+    }
+
+    .sp-wa:hover {
+      box-shadow: 0 8px 22px rgba(18, 140, 60, .45);
+      color: #fff
+    }
+
+    .sp-ig {
+      background: linear-gradient(135deg, #f09433, #e6683c 30%, #dc2743 55%, #cc2366 75%, #bc1888);
+      color: #fff
+    }
+
+    .sp-ig:hover {
+      box-shadow: 0 8px 22px rgba(188, 24, 136, .4);
+      color: #fff
+    }
+
+    .sp-mail {
+      background: var(--blue-soft);
+      border: 1px solid rgba(36, 97, 245, .3);
+      color: var(--blue)
+    }
+
+    .sp-mail:hover {
+      background: rgba(36, 97, 245, .2);
+      box-shadow: 0 8px 22px rgba(36, 97, 245, .22);
+      color: var(--blue)
+    }
+
+    .sp-gh {
+      background: rgba(255, 255, 255, .06);
+      border: 1px solid rgba(255, 255, 255, .1);
+      color: var(--dim)
+    }
+
+    .sp-gh:hover {
+      color: var(--white);
+      border-color: rgba(255, 255, 255, .22)
+    }
+
+    /* CTA */
+    .hero-cta-row {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap
+    }
+
+    .btn-main {
+      display: inline-flex;
+      align-items: center;
+      gap: .55rem;
+      background: var(--blue);
+      color: #fff;
+      font-weight: 600;
+      font-size: .82rem;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      padding: .75rem 1.8rem;
+      border-radius: 6px;
+      text-decoration: none;
+      transition: opacity .2s, transform .2s, box-shadow .2s;
+    }
+
+    .btn-main:hover {
+      opacity: .88;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(36, 97, 245, .35);
+      color: #fff
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      color: var(--dim);
+      font-size: .82rem;
+      font-weight: 500;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: color .2s;
+    }
+
+    .btn-ghost:hover {
+      color: var(--white)
+    }
+
+    /* FOTO CIRCULAR */
+    .hero-photo-wrap {
+      flex-shrink: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 20px;
+    }
+
+    .photo-ring {
+      position: relative;
+      width: 250px;
+      height: 250px;
+      border-radius: 50%;
+      padding: 3px;
+      background: conic-gradient(var(--blue) 0deg, rgba(36, 97, 245, .15) 180deg, var(--blue) 360deg);
+      box-shadow: 0 0 40px rgba(36, 97, 245, .2), 0 0 80px rgba(36, 97, 245, .08);
+    }
+
+    .photo-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      background: var(--bg2);
+    }
+
+    /* ← COLOQUE O CAMINHO DA SUA FOTO NO src ABAIXO */
+    .photo-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+      transition: transform .5s ease;
+    }
+
+    .photo-ring:hover .photo-inner img {
+      transform: scale(1.05)
+    }
+
+    .status-badge {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg2);
+      border: 1px solid var(--line);
+      border-radius: 100px;
+      padding: .38rem .95rem;
+      display: flex;
+      align-items: center;
+      gap: .45rem;
+      font-size: .67rem;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--white);
+      white-space: nowrap;
+      z-index: 2;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #4ade80;
+      flex-shrink: 0;
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+
+      0%,
+      100% {
+        opacity: 1;
+        box-shadow: 0 0 0 0 rgba(74, 222, 128, .5)
+      }
+
+      50% {
+        opacity: .8;
+        box-shadow: 0 0 0 5px rgba(74, 222, 128, 0)
+      }
+    }
+
+    /* ── DIVIDER ── */
+    hr.div {
+      border: none;
+      border-top: 1px solid var(--line);
+      margin: 0 5vw
+    }
+
+    /* ── SECTION BASE ── */
+    section {
+      padding: 6rem 5vw
+    }
+
+    .s-label {
+      font-size: .67rem;
+      font-weight: 600;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 1rem;
+      display: block
+    }
+
+    .s-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.6rem, 5.5vw, 5rem);
+      letter-spacing: .02em;
+      line-height: 1;
+      margin-bottom: 2rem
+    }
+
+    .s-title em {
+      font-style: italic;
+      color: var(--dim)
+    }
+
+    /* ── ABOUT ── */
+    #about {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: start
+    }
+
+    .about-para {
+      font-family: 'Instrument Serif', serif;
+      font-style: italic;
+      font-size: clamp(1rem, 1.7vw, 1.2rem);
+      line-height: 1.72;
+      color: var(--dim);
+      margin-bottom: 1.3rem
+    }
+
+    .about-para strong {
+      color: var(--white);
+      font-style: normal
+    }
+
+    .about-list {
+      list-style: none;
+      margin-top: 2.5rem
+    }
+
+    .about-list li {
+      padding: .85rem 0;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: .86rem;
+      color: var(--dim);
+      transition: color .2s
+    }
+
+    .about-list li:last-child {
+      border-bottom: none
+    }
+
+    .about-list li:hover {
+      color: var(--white)
+    }
+
+    .about-list li span {
+      color: var(--white);
+      font-weight: 500;
+      text-align: right
+    }
+
+    .about-right {
+      padding-top: 1rem
+    }
+
+    .stat-big {
+      margin-bottom: 2rem
+    }
+
+    .stat-big .num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3.5rem, 7vw, 6.5rem);
+      line-height: 1;
+      color: var(--white);
+      display: block
+    }
+
+    .stat-big .lbl {
+      font-size: .75rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--dim)
+    }
+
+    /* ── WORK ── */
+    #work {
+      padding-top: 0
+    }
+
+    /* ── PROJECT CARDS ── */
+    .projects-stack {
+      display: flex;
+      flex-direction: column
+    }
+
+    .project-card {
+      padding: 2.2rem 0;
+      border-bottom: 1px solid var(--line)
+    }
+
+    .project-card:first-child {
+      border-top: 1px solid var(--line)
+    }
+
+    .project-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1.5rem;
+      margin-bottom: 1.4rem
+    }
+
+    .project-meta {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.4rem;
+      flex: 1
+    }
+
+    .project-tags {
+      display: flex;
+      gap: .5rem;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+      padding-top: .15rem
+    }
+
+    .work-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: .95rem;
+      color: var(--dim);
+      letter-spacing: .06em;
+      padding-top: .15rem
+    }
+
+    .work-title {
+      font-size: clamp(1rem, 1.8vw, 1.4rem);
+      font-weight: 600;
+      color: var(--white);
+      margin-bottom: .35rem
+    }
+
+    .work-sub {
+      font-size: clamp(.88rem, 1vw, 1rem);
+      color: var(--dim);
+      line-height: 1.6;
+      max-width: 56ch
+    }
+
+    .work-tag {
+      font-size: .64rem;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: .28rem .85rem;
+      border: 1px solid var(--line);
+      border-radius: 100px;
+      color: var(--dim);
+      white-space: nowrap;
+      transition: border-color .2s, color .2s
+    }
+
+    /* ── GALLERY ── */
+    .project-gallery { position: relative }
+
+    .gallery-track {
+      display: flex;
+      gap: 1rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      scroll-behavior: smooth
+    }
+
+    .gallery-track::-webkit-scrollbar { display: none }
+
+    .gallery-track img,
+    .gallery-track video {
+      width: calc(72% - .5rem);
+      min-width: calc(72% - .5rem);
+      height: auto;
+      display: block;
+      border-radius: 18px;
+      scroll-snap-align: start;
+      border: 1px solid var(--line);
+      transition: border-color .25s, transform .25s
+    }
+
+    .gallery-track img {
+      cursor: zoom-in
+    }
+
+    .gallery-track img:hover,
+    .gallery-track video:hover {
+      border-color: rgba(36,97,245,.45);
+      transform: scale(1.01)
+    }
+
+    .gallery-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: .9rem
+    }
+
+    .gallery-dots {
+      display: flex;
+      gap: .45rem;
+      align-items: center
+    }
+
+    .gallery-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 100px;
+      background: var(--line);
+      transition: background .25s, width .25s
+    }
+
+    .gallery-dot.active {
+      background: var(--blue);
+      width: 22px
+    }
+
+    .gallery-arrows { display: flex; gap: .5rem }
+
+    .gallery-arrow {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--dim);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .95rem;
+      transition: border-color .2s, color .2s, background .2s;
+      line-height: 1
+    }
+
+    .gallery-arrow:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: rgba(36,97,245,.08)
+    }
+
+    /* ── LIGHTBOX ── */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(7,9,15,.93);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s;
+      backdrop-filter: blur(10px)
+    }
+
+    .lightbox.open {
+      opacity: 1;
+      pointer-events: all
+    }
+
+    .lightbox img {
+      max-width: 90vw;
+      max-height: 88vh;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      object-fit: contain
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 1.2rem;
+      right: 1.5rem;
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--dim);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color .2s, color .2s
+    }
+
+    .lightbox-close:hover {
+      border-color: var(--blue);
+      color: var(--white)
+    }
+
+    /* ── SKILLS ── */
+    #skills {
+      background: var(--bg2)
+    }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      margin-top: 3rem
+    }
+
+    .skill-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--line);
+      font-size: .9rem
+    }
+
+    .skill-row:nth-child(odd) {
+      padding-right: 3rem
+    }
+
+    .skill-row:nth-child(even) {
+      padding-left: 3rem;
+      border-left: 1px solid var(--line)
+    }
+
+    .skill-name {
+      color: var(--white)
+    }
+
+    .skill-bar-wrap {
+      width: 80px;
+      height: 2px;
+      background: rgba(255, 255, 255, .07);
+      border-radius: 2px;
+      overflow: hidden
+    }
+
+    .skill-bar-fill {
+      height: 100%;
+      background: var(--blue);
+      width: 0;
+      transition: width 1.2s cubic-bezier(.4, 0, .2, 1)
+    }
+
+    .tech-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      margin-top: 2.5rem
+    }
+
+    .tech-pill {
+      font-size: .68rem;
+      font-weight: 500;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      padding: .35rem .9rem;
+      border: 1px solid var(--line);
+      border-radius: 100px;
+      color: var(--dim);
+      transition: border-color .2s, color .2s;
+      cursor: default
+    }
+
+    .tech-pill:hover {
+      border-color: var(--blue);
+      color: var(--white)
+    }
+
+    /* ── CONTACT ── */
+    #contact {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: center
+    }
+
+    .contact-tagline {
+      font-family: 'Instrument Serif', serif;
+      font-style: italic;
+      font-size: 1.1rem;
+      color: var(--dim);
+      line-height: 1.65;
+      margin-bottom: 2.5rem
+    }
+
+    .vcard {
+      background: var(--bg2);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 2.2rem;
+      position: relative;
+      overflow: hidden
+    }
+
+    .vcard::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--blue), transparent)
+    }
+
+    .vcard-top {
+      display: flex;
+      align-items: center;
+      gap: 1.1rem;
+      margin-bottom: 1.8rem
+    }
+
+    .vcard-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid rgba(36, 97, 245, .35);
+      flex-shrink: 0;
+      background: var(--bg)
+    }
+
+    .vcard-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top
+    }
+
+    .vcard-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.3rem;
+      letter-spacing: .04em;
+      line-height: 1.1
+    }
+
+    .vcard-role {
+      font-size: .7rem;
+      color: var(--dim);
+      margin-top: .2rem;
+      letter-spacing: .05em;
+      text-transform: uppercase
+    }
+
+    .vcard-divider {
+      height: 1px;
+      background: var(--line);
+      margin-bottom: 1.6rem
+    }
+
+    .vcard-btns {
+      display: flex;
+      flex-direction: column;
+      gap: .65rem
+    }
+
+    .vcard-btn {
+      display: flex;
+      align-items: center;
+      gap: .85rem;
+      padding: .8rem 1.2rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: .86rem;
+      transition: transform .2s, box-shadow .2s, filter .2s
+    }
+
+    .vcard-btn:hover {
+      transform: translateX(4px)
+    }
+
+    .vcard-btn svg {
+      flex-shrink: 0
+    }
+
+    .btn-wa {
+      background: #128c3c;
+      color: #fff
+    }
+
+    .btn-wa:hover {
+      box-shadow: 0 8px 24px rgba(18, 140, 60, .45);
+      color: #fff;
+      filter: brightness(1.1)
+    }
+
+    .btn-ig {
+      background: linear-gradient(135deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+      color: #fff
+    }
+
+    .btn-ig:hover {
+      box-shadow: 0 8px 24px rgba(188, 24, 136, .4);
+      color: #fff;
+      filter: brightness(1.08)
+    }
+
+    .btn-mail {
+      background: var(--blue-soft);
+      border: 1px solid rgba(36, 97, 245, .25);
+      color: var(--blue)
+    }
+
+    .btn-mail:hover {
+      background: rgba(36, 97, 245, .2);
+      box-shadow: 0 8px 24px rgba(36, 97, 245, .2);
+      color: var(--blue)
+    }
+
+    .vcard-footer {
+      margin-top: 1.2rem;
+      text-align: center;
+      font-size: .68rem;
+      color: var(--dim);
+      letter-spacing: .07em;
+      text-transform: uppercase
+    }
+
+    /* ── CURRICULUM ── */
+    #curriculum {
+      background: var(--bg2)
+    }
+
+    .cv-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 6rem;
+      align-items: start;
+      margin-top: 3rem
+    }
+
+    .cv-download-box {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 1.2rem;
+      background: var(--bg);
+    }
+
+    .cv-download-icon {
+      width: 48px;
+      height: 48px;
+      background: var(--blue-soft);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--blue)
+    }
+
+    .cv-download-box strong {
+      font-size: .94rem
+    }
+
+    .cv-download-box p {
+      font-size: .82rem;
+      color: var(--dim);
+      line-height: 1.6
+    }
+
+    .cv-download-box .btn-main {
+      width: 100%;
+      justify-content: center;
+      text-decoration: none
+    }
+
+    .tl-item {
+      display: flex;
+      gap: 1.2rem;
+      padding-bottom: 2rem;
+      position: relative
+    }
+
+    .tl-item::before {
+      content: '';
+      position: absolute;
+      left: 7px;
+      top: 16px;
+      bottom: 0;
+      width: 1px;
+      background: var(--line)
+    }
+
+    .tl-item:last-child::before {
+      display: none
+    }
+
+    .tl-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--bg2);
+      border: 2px solid var(--blue);
+      flex-shrink: 0;
+      margin-top: 2px;
+      position: relative;
+      z-index: 1
+    }
+
+    .tl-period {
+      font-size: .68rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: .3rem
+    }
+
+    .tl-title {
+      font-weight: 600;
+      margin-bottom: .25rem;
+      font-size: .94rem
+    }
+
+    .tl-desc {
+      font-size: .82rem;
+      color: var(--dim);
+      line-height: 1.6
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 1.8rem 5vw;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .8rem
+    }
+
+    footer p {
+      font-size: .76rem;
+      color: var(--dim)
+    }
+
+    footer .ft-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.2rem;
+      letter-spacing: .08em;
+      color: var(--dim);
+      text-decoration: none
+    }
+
+    /* ── REVEALS ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity .7s cubic-bezier(.4, 0, .2, 1), transform .7s cubic-bezier(.4, 0, .2, 1)
+    }
+
+    .reveal.in {
+      opacity: 1;
+      transform: none
+    }
+
+    .reveal-left {
+      opacity: 0;
+      transform: translateX(-24px);
+      transition: opacity .7s cubic-bezier(.4, 0, .2, 1), transform .7s cubic-bezier(.4, 0, .2, 1)
+    }
+
+    .reveal-left.in {
+      opacity: 1;
+      transform: none
+    }
+
+    .reveal-right {
+      opacity: 0;
+      transform: translateX(24px);
+      transition: opacity .7s cubic-bezier(.4, 0, .2, 1), transform .7s cubic-bezier(.4, 0, .2, 1)
+    }
+
+    .reveal-right.in {
+      opacity: 1;
+      transform: none
+    }
+
+    .d1 {
+      transition-delay: .1s
+    }
+
+    .d2 {
+      transition-delay: .2s
+    }
+
+    .d3 {
+      transition-delay: .3s
+    }
+
+    .d4 {
+      transition-delay: .4s
+    }
+
+    /* ── DESKTOP ── */
+    @media(min-width:901px) {
+      section,
+      #hero,
+      footer,
+      hr.div {
+        padding-left: max(5vw, calc((100vw - 1320px) / 2));
+        padding-right: max(5vw, calc((100vw - 1320px) / 2))
+      }
+
+      hr.div {
+        margin-left: max(5vw, calc((100vw - 1320px) / 2));
+        margin-right: max(5vw, calc((100vw - 1320px) / 2))
+      }
+
+      .work-title {
+        font-size: 1.5rem
+      }
+
+      .work-sub {
+        font-size: 1rem;
+        max-width: 70ch
+      }
+
+      .work-num {
+        font-size: 1.1rem;
+        padding-top: .3rem
+      }
+
+      .project-card {
+        padding: 2.8rem 0
+      }
+
+      .gallery-track img,
+      .gallery-track video {
+        width: calc(65% - .5rem);
+        min-width: calc(65% - .5rem)
+      }
+
+      .s-title {
+        font-size: clamp(3.2rem, 5vw, 5.5rem)
+      }
+
+      .tl-title {
+        font-size: 1.05rem
+      }
+
+      .tl-desc {
+        font-size: .92rem
+      }
+
+      .about-list li {
+        font-size: .95rem
+      }
+    }
+
+    /* ── TABLET ── */
+    @media(max-width:900px) {
+      #about {
+        grid-template-columns: 1fr;
+        gap: 0.8rem
+      }
+
+      #contact {
+        grid-template-columns: 1fr;
+        gap: 3.5rem
+      }
+
+      .skills-grid {
+        grid-template-columns: 1fr
+      }
+
+      .skill-row:nth-child(even) {
+        padding-left: 0;
+        border-left: none
+      }
+
+      .skill-row:nth-child(odd) {
+        padding-right: 0
+      }
+
+      .cv-layout {
+        grid-template-columns: 1fr;
+        gap: 3rem
+      }
+
+      .gallery-track img,
+      .gallery-track video {
+        width: calc(85% - .5rem);
+        min-width: calc(85% - .5rem)
+      }
+
+      .project-header {
+        flex-direction: column;
+        gap: 1rem
+      }
+    }
+
+    /* ── MOBILE ── */
+    @media(max-width:768px) {
+      nav {
+        padding: 1.1rem 5vw
+      }
+
+      .nav-links,
+      .nav-hire {
+        display: none
+      }
+
+      .burger {
+        display: flex
+      }
+
+      #hero {
+        padding: 5.5rem 5vw 1.5rem;
+        align-items: flex-start;
+      }
+
+      .hero-grid {
+        grid-template-columns: 1fr auto;
+        grid-template-areas:
+          "eyebrow eyebrow"
+          "name photo"
+          "desc desc"
+          "socials socials"
+          "cta cta";
+        column-gap: clamp(0.5rem, 3vw, 1.5rem);
+        row-gap: 0;
+      }
+
+      .hero-left {
+        display: contents;
+      }
+
+      .hero-eyebrow {
+        grid-area: eyebrow;
+        margin-bottom: 1.5rem;
+      }
+
+      .hero-name {
+        grid-area: name;
+        font-size: clamp(2.8rem, 14vw, 4.5rem);
+        align-self: center;
+        position: relative;
+        left: 20px;
+      }
+
+      .hero-desc {
+        grid-area: desc;
+        max-width: 100%;
+        font-size: clamp(.9rem, 4vw, 1rem);
+        margin: 1.5rem 0 1.8rem;
+        text-align: center;
+      }
+
+      .hero-socials {
+        grid-area: socials;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: .6rem;
+        margin-bottom: 1.8rem;
+      }
+
+      .social-pill {
+        font-size: clamp(.8rem, 4vw, .95rem);
+        padding: .75rem 0;
+        width: 100%;
+        justify-content: center;
+      }
+
+      .hero-photo-wrap {
+        grid-area: photo;
+        display: flex;
+        justify-content: flex-end;
+        align-self: center;
+        margin-bottom: 0;
+        padding-bottom: 18px;
+        position: relative;
+        right: 15px;
+      }
+
+      .photo-ring {
+        width: clamp(110px, 35vw, 160px);
+        height: clamp(110px, 35vw, 160px);
+      }
+
+      .status-badge {
+        font-size: .6rem;
+        padding: .3rem .75rem;
+        bottom: 0;
+      }
+
+      .hero-cta-row {
+        grid-area: cta;
+        flex-direction: column;
+        align-items: stretch;
+        gap: .8rem;
+      }
+
+      .hero-cta-row .btn-main,
+      .hero-cta-row .btn-ghost {
+        justify-content: center;
+        text-align: center;
+      }
+
+      section {
+        padding: 3.5rem 5vw
+      }
+
+      .s-title {
+        font-size: clamp(2.5rem, 10vw, 4.2rem);
+        line-height: 1.1;
+      }
+
+      .about-para {
+        font-size: clamp(1.05rem, 4.5vw, 1.25rem);
+        line-height: 1.6;
+        margin-bottom: 1rem;
+      }
+
+      .about-right {
+        padding-top: 0
+      }
+
+      .about-list li {
+        font-size: .9rem
+      }
+
+      .work-title {
+        font-size: clamp(1.1rem, 4.8vw, 1.3rem)
+      }
+
+      .work-sub {
+        font-size: clamp(.88rem, 3.8vw, .98rem);
+        line-height: 1.5
+      }
+
+      .gallery-track img,
+      .gallery-track video {
+        width: calc(92% - .5rem);
+        min-width: calc(92% - .5rem)
+      }
+
+      .project-meta {
+        gap: .9rem
+      }
+
+      .stat-big .num {
+        font-size: clamp(3.8rem, 15vw, 6.5rem)
+      }
+
+      .vcard {
+        padding: 1.6rem 1.2rem
+      }
+
+      .vcard-btn {
+        font-size: clamp(.85rem, 3.5vw, .95rem);
+        padding: .8rem 1rem
+      }
+
+      .tl-title {
+        font-size: clamp(1rem, 4.2vw, 1.15rem)
+      }
+
+      .tl-desc {
+        font-size: clamp(.88rem, 3.5vw, .95rem)
+      }
+
+      .cv-download-box {
+        padding: 1.5rem
+      }
+
+      .cv-download-box p {
+        font-size: clamp(.75rem, 3vw, .82rem)
+      }
+
+      footer {
+        flex-direction: column;
+        text-align: center;
+        gap: .4rem
+      }
+    }
+
+    /* telas muito pequenas: ajustes extras */
+    @media(max-width:380px) {
+      .hero-name {
+        font-size: clamp(2.4rem, 13vw, 3.5rem);
+      }
+
+      .photo-ring {
+        width: 100px;
+        height: 100px;
+      }
+
+      .social-pill {
+        padding: .35rem .6rem;
+      }
+
+      .hero-eyebrow {
+        font-size: .62rem;
+      }
+
+      .status-badge {
+        font-size: .52rem;
+        padding: .25rem .6rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAV -->
+  <nav id="nav">
+    <a class="logo" href="#hero">Mateus<em>Castro</em></a>
+    <ul class="nav-links">
+      <li><a href="#about">Sobre</a></li>
+      <li><a href="#work">Projetos</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#curriculum">Currículo</a></li>
+    </ul>
+    <a class="nav-hire" href="#contact">Contrate-me</a>
+    <button class="burger" id="burger" aria-label="menu"><span></span><span></span><span></span></button>
+  </nav>
+
+  <div class="mob-menu" id="mobMenu">
+    <a href="#about" class="ml">Sobre</a>
+    <a href="#work" class="ml">Projetos</a>
+    <a href="#skills" class="ml">Skills</a>
+    <a href="#contact" class="ml">Contato</a>
+    <a href="#curriculum" class="ml">Currículo</a>
+  </div>
+
+  <!-- ═══════ HERO ═══════ -->
+  <section id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid">
+
+      <!-- TEXTO -->
+      <div class="hero-left">
+        <div class="hero-eyebrow reveal">Programador Full Stack &amp; Web Designer</div>
+        <h1 class="hero-name reveal d1">
+          <span style="display:block">Mateus</span>
+          <span style="display:block">Castro</span>
+          <span class="stroke" style="display:block">Araujo</span>
+        </h1>
+        <p class="hero-desc reveal d2">
+          Crio <strong>sites, landing pages, lojas virtuais, cartões virtuais e portfólios</strong> para empresas e
+          pessoas que levam a sério sua presença online.
+        </p>
+
+        <!-- BOTÕES SOCIAIS -->
+        <div class="hero-socials reveal d3">
+
+          <!-- ↓ Troque 55XXXXXXXXXXX pelo seu número -->
+          <a href="https://wa.me/5586981609738?text=Olá%20Mateus!%20Vi%20seu%20portfólio%20e%20quero%20conhecer%20seu%20trabalho."
+            target="_blank" rel="noopener" class="social-pill sp-wa">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+            </svg>
+            <span>WhatsApp</span>
+          </a>
+
+          <!-- ↓ Troque pelo seu @ -->
+          <a href="https://instagram.com/mateusdevweb" target="_blank" rel="noopener" class="social-pill sp-ig">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z" />
+            </svg>
+            <span>Instagram</span>
+          </a>
+
+          <!-- ↓ Troque pelo seu usuário GitHub -->
+          <a href="https://github.com/mateus-castro-araujo-dev" target="_blank" rel="noopener"
+            class="social-pill sp-gh">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z" />
+            </svg>
+            <span>GitHub</span>
+          </a>
+
+          <!-- ↓ Troque pelo seu e-mail -->
+          <a href="https://mail.google.com/mail/?view=cm&to=mateuscastrora@gmail.com" target="_blank" rel="noopener"
+            class="social-pill sp-mail">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              aria-hidden="true">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+              <polyline points="22,6 12,13 2,6" />
+            </svg>
+            <span>E-mail</span>
+          </a>
+        </div>
+
+        <div class="hero-cta-row reveal d4">
+          <a href="#work" class="btn-main">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+            Ver trabalhos
+          </a>
+          <a href="#contact" class="btn-ghost">Me contate </a>
+        </div>
+      </div>
+
+      <!-- ══ FOTO CIRCULAR ══
+         Troque "sua-foto.jpg" pelo caminho real da sua imagem
+         Ex: src="assets/foto.jpg" ou src="https://..." -->
+      <div class="hero-photo-wrap reveal-right">
+        <div class="photo-ring">
+          <div class="photo-inner">
+            <img src="fotoProfissional.png" alt="Mateus Castro Araujo" />
+          </div>
+        </div>
+        <div class="status-badge">
+          <span class="status-dot"></span>
+          Disponível
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <hr class="div" />
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="reveal-left">
+      <span class="s-label">Sobre mim</span>
+      <h2 class="s-title">DESENVOLVEDOR<br><em>FULL STACK</em></h2>
+      <p class="about-para">
+        Sou <strong>Mateus Castro Araujo</strong> — programador que transforma ideias em experiências digitais que
+        realmente funcionam. Atendo grandes empresas, pequenos negócios e projetos pessoais.
+      </p>
+      <p class="about-para">
+        Minha especialidade é unir código limpo com estética <strong>moderna e personalizada</strong>. Cada projeto
+        recebe atenção total, do primeiro pixel ao deploy.
+      </p>
+    </div>
+    <div class="about-right reveal-right">
+      <div class="stat-big">
+        <span class="num counter" data-target="30">0</span>
+        <span class="lbl">Projetos entregues</span>
+      </div>
+      <div class="stat-big">
+        <span class="num counter" data-target="20">0</span>
+        <span class="lbl">Clientes satisfeitos</span>
+      </div>
+      <ul class="about-list">
+        <li>Localização <span>Parnaíba, PI</span></li>
+        <li>Especialidade <span>Sites</span></li>
+        <li>Status <span style="color:#4ade80">● Disponível</span></li>
+        <li>Foco <span>Empresas &amp; Uso pessoal</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <hr class="div" />
+
+  <!-- WORK -->
+  <section id="work">
+    <div class="reveal" style="margin-bottom:2.5rem">
+      <span class="s-label">Trabalhos</span>
+      <h2 class="s-title" style="margin-bottom:0">Projetos em<br><em>destaque</em></h2>
+    </div>
+    <div class="projects-stack">
+
+      <!-- 01 Nutrimetric -->
+      <div class="project-card reveal">
+        <div class="project-header">
+          <div class="project-meta">
+            <span class="work-num">01</span>
+            <div>
+              <div class="work-title">Nutrimetric</div>
+              <div class="work-sub">Sistema de acompanhamento nutricional com análise de refeição por IA (foto), planos alimentares prescritos por nutricionista, gráficos de evolução, conexão via QR code, evolução fotográfica e lista de compras automática.</div>
+            </div>
+          </div>
+          <div class="project-tags">
+            <span class="work-tag">Django</span>
+            <span class="work-tag">SaaS</span>
+          </div>
+        </div>
+        <div class="project-gallery" data-gallery>
+          <div class="gallery-track">
+            <img src="images/nutri1.png" alt="Nutrimetric 1">
+            <img src="images/nutri2.png" alt="Nutrimetric 2">
+            <img src="images/nutri3.png" alt="Nutrimetric 3">
+            <img src="images/nutri4.png" alt="Nutrimetric 4">
+            <img src="images/nutri5.png" alt="Nutrimetric 5">
+            <img src="images/nutri6.png" alt="Nutrimetric 6">
+            <img src="images/nutri7.png" alt="Nutrimetric 7">
+            <img src="images/nutri8.png" alt="Nutrimetric 8">
+            <img src="images/nutri9.png" alt="Nutrimetric 9">
+            <img src="images/nutri10.png" alt="Nutrimetric 10">
+            <img src="images/nutri11.png" alt="Nutrimetric 11">
+          </div>
+          <div class="gallery-footer">
+            <div class="gallery-dots">
+              <span class="gallery-dot active"></span>
+              <span class="gallery-dot"></span>
+              <span class="gallery-dot"></span>
+              <span class="gallery-dot"></span>
+              <span class="gallery-dot"></span>
+              <span class="gallery-dot"></span>
+              <span class="gallery-dot"></span>
+              <span class="gallery-dot"></span>
+              <span class="gallery-dot"></span>
+              <span class="gallery-dot"></span>
+              <span class="gallery-dot"></span>
+            </div>
+            <div class="gallery-arrows">
+              <button class="gallery-arrow" data-dir="-1">&#8592;</button>
+              <button class="gallery-arrow" data-dir="1">&#8594;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 02 Maravilinda -->
+      <div class="project-card reveal d1">
+        <div class="project-header">
+          <div class="project-meta">
+            <span class="work-num">02</span>
+            <div>
+              <div class="work-title">Maravilinda</div>
+              <div class="work-sub">E-commerce de moda feminina com loja virtual completa, painel administrativo para gestão de produtos, pedidos e clientes, controle de estoque, categorias e integração com WhatsApp.</div>
+            </div>
+          </div>
+          <div class="project-tags">
+            <span class="work-tag">E-commerce</span>
+          </div>
+        </div>
+        <div class="project-gallery" data-gallery>
+          <div class="gallery-track">
+            <video autoplay muted loop playsinline>
+              <source src="images/mari1.mp4" type="video/mp4">
+            </video>
+            <img src="images/mari2.png" alt="Maravilinda 2">
+            <img src="images/mari3.png" alt="Maravilinda 3">
+            <img src="images/mari4.png" alt="Maravilinda 4">
+            <img src="images/mari5.png" alt="Maravilinda 5">
+          </div>
+          <div class="gallery-footer">
+            <div class="gallery-dots">
+              <span class="gallery-dot active"></span>
+              <span class="gallery-dot"></span>
+              <span class="gallery-dot"></span>
+              <span class="gallery-dot"></span>
+              <span class="gallery-dot"></span>
+            </div>
+            <div class="gallery-arrows">
+              <button class="gallery-arrow" data-dir="-1">&#8592;</button>
+              <button class="gallery-arrow" data-dir="1">&#8594;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 03 Raízes e Ervas -->
+      <div class="project-card reveal d2">
+        <div class="project-header">
+          <div class="project-meta">
+            <span class="work-num">03</span>
+            <div>
+              <div class="work-title">Raízes e Ervas da Amazônia</div>
+              <div class="work-sub">Loja online de temperos e produtos naturais com carrinho, checkout multibranch (Parnaíba–PI e Fortaleza–CE), painel financeiro com gráficos de receita e formas de pagamento, e gestão completa de pedidos e clientes.</div>
+            </div>
+          </div>
+          <div class="project-tags">
+            <span class="work-tag">Django</span>
+            <span class="work-tag">E-commerce</span>
+          </div>
+        </div>
+        <div class="project-gallery" data-gallery>
+          <div class="gallery-track">
+            <video autoplay muted loop playsinline>
+              <source src="images/raizes1.mp4" type="video/mp4">
+            </video>
+            <img src="images/raizes2.png" alt="Raízes e Ervas 2">
+            <img src="images/raizes3.png" alt="Raízes e Ervas 3">
+            <img src="images/raizes4.png" alt="Raízes e Ervas 4">
+            <img src="images/raizes5.png" alt="Raízes e Ervas 5">
+            <img src="images/raizes6.png" alt="Raízes e Ervas 6">
+          </div>
+          <div class="gallery-footer">
+            <div class="gallery-dots">
+              <span class="gallery-dot active"></span>
+              <span class="gallery-dot"></span>
+              <span class="gallery-dot"></span>
+              <span class="gallery-dot"></span>
+              <span class="gallery-dot"></span>
+              <span class="gallery-dot"></span>
+            </div>
+            <div class="gallery-arrows">
+              <button class="gallery-arrow" data-dir="-1">&#8592;</button>
+              <button class="gallery-arrow" data-dir="1">&#8594;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 04 Prodman APAE -->
+      <div class="project-card reveal d3">
+        <div class="project-header">
+          <div class="project-meta">
+            <span class="work-num">04</span>
+            <div>
+              <div class="work-title">Prodman — APAE</div>
+              <div class="work-sub">Sistema ERP para auxiliar pessoas com deficiência na produção e venda de biscoitos artesanais, com controle de insumos, receitas, produção, gastos e relatórios completos — sem que haja desperdício.</div>
+            </div>
+          </div>
+          <div class="project-tags">
+            <span class="work-tag">Django</span>
+            <span class="work-tag">ERP</span>
+            <span class="work-tag">Social</span>
+          </div>
+        </div>
+        <div class="project-gallery" data-gallery>
+          <div class="gallery-track">
+            <img src="images/prod1.png" alt="Prodman 1">
+            <img src="images/prod2.png" alt="Prodman 2">
+            <img src="images/prod3.png" alt="Prodman 3">
+            <img src="images/prod4.png" alt="Prodman 4">
+            <img src="images/prod5.png" alt="Prodman 5">
+            <img src="images/prod6.png" alt="Prodman 6">
+          </div>
+          <div class="gallery-footer">
+            <div class="gallery-dots">
+              <span class="gallery-dot active"></span>
+              <span class="gallery-dot"></span>
+              <span class="gallery-dot"></span>
+              <span class="gallery-dot"></span>
+              <span class="gallery-dot"></span>
+              <span class="gallery-dot"></span>
+            </div>
+            <div class="gallery-arrows">
+              <button class="gallery-arrow" data-dir="-1">&#8592;</button>
+              <button class="gallery-arrow" data-dir="1">&#8594;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <hr class="div" />
+
+  <!-- SKILLS -->
+  <section id="skills">
+    <span class="s-label reveal">Stack</span>
+    <h2 class="s-title reveal d1">Tecnologias<br><em>que uso</em></h2>
+    <div class="skills-grid">
+      <div class="skill-row reveal"><span class="skill-name">Python / DJANGO</span>
+        <div class="skill-bar-wrap">
+          <div class="skill-bar-fill" data-w="95"></div>
+        </div>
+      </div>
+      <div class="skill-row reveal d1"><span class="skill-name">HTML &amp; CSS</span>
+        <div class="skill-bar-wrap">
+          <div class="skill-bar-fill" data-w="95"></div>
+        </div>
+      </div>
+      <div class="skill-row reveal d1"><span class="skill-name">Bootstrap &amp; Tailwind</span>
+        <div class="skill-bar-wrap">
+          <div class="skill-bar-fill" data-w="90"></div>
+        </div>
+      </div>
+      <div class="skill-row reveal d2"><span class="skill-name">JavaScript</span>
+        <div class="skill-bar-wrap">
+          <div class="skill-bar-fill" data-w="90"></div>
+        </div>
+      </div>
+      <div class="skill-row reveal d2"><span class="skill-name">TypeScript</span>
+        <div class="skill-bar-wrap">
+          <div class="skill-bar-fill" data-w="74"></div>
+        </div>
+      </div>
+      <div class="skill-row reveal d3"><span class="skill-name">UI / UX Design</span>
+        <div class="skill-bar-wrap">
+          <div class="skill-bar-fill" data-w="92"></div>
+        </div>
+      </div>
+      <div class="skill-row reveal d3"><span class="skill-name">Claude Code</span>
+        <div class="skill-bar-wrap">
+          <div class="skill-bar-fill" data-w="90"></div>
+        </div>
+      </div>
+      <div class="skill-row reveal d3"><span class="skill-name">Gemini Pro</span>
+        <div class="skill-bar-wrap">
+          <div class="skill-bar-fill" data-w="90"></div>
+        </div>
+      </div>
+      <div class="skill-row reveal d3"><span class="skill-name">React</span>
+        <div class="skill-bar-wrap">
+          <div class="skill-bar-fill" data-w="75"></div>
+        </div>
+      </div>
+      <div class="skill-row reveal d4"><span class="skill-name">Git &amp; GitHub</span>
+        <div class="skill-bar-wrap">
+          <div class="skill-bar-fill" data-w="80"></div>
+        </div>
+      </div>
+    </div>
+    <div class="tech-row reveal">
+      <span class="tech-pill">MySQL</span><span class="tech-pill">C</span><span class="tech-pill">APIs REST</span>
+      <span class="tech-pill">Responsivo</span><span class="tech-pill">Performance</span>
+      <span class="tech-pill">Animações CSS</span><span class="tech-pill">PWA</span><span class="tech-pill">Dark
+        Mode</span>
+    </div>
+  </section>
+
+  <hr class="div" />
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="reveal-left">
+      <span class="s-label">Contato</span>
+      <h2 class="s-title">Vamos<br>construir algo<br><em>incrível</em></h2>
+      <p class="contact-tagline">Tem um projeto? Precisa de um site, cartão virtual ou sistema? Me manda uma mensagem —
+        respondo rápido.</p>
+    </div>
+    <div class="reveal-right">
+      <div class="vcard">
+        <div class="vcard-top">
+          <!-- mesma foto do hero -->
+          <div class="vcard-avatar">
+            <img src="fotoProfissional.png" alt="Mateus Castro" />
+          </div>
+          <div>
+            <div class="vcard-name">Mateus Castro Araujo</div>
+            <div class="vcard-role">Programador · Web Designer</div>
+          </div>
+        </div>
+        <div class="vcard-divider"></div>
+        <div class="vcard-btns">
+          <a href="https://wa.me/5586981609738?text=Olá%20Mateus!%20Vi%20seu%20portfólio%20e%20quero%20conhecer%20seu%20trabalho."
+            target="_blank" rel="noopener" class="vcard-btn btn-wa">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+            </svg>
+            WhatsApp
+          </a>
+          <a href="https://instagram.com/mateusdevweb" target="_blank" rel="noopener" class="vcard-btn btn-ig">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z" />
+            </svg>
+            Instagram
+          </a>
+          <a href="https://mail.google.com/mail/?view=cm&to=mateuscastrora@gmail.com" target="_blank" rel="noopener"
+            class="vcard-btn btn-mail">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+              <polyline points="22,6 12,13 2,6" />
+            </svg>
+            E-mail
+          </a>
+        </div>
+        <div class="vcard-footer">Respondo em menos de 24h</div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="div" />
+
+  <section id="curriculum">
+    <h2 class="s-title reveal d1">Trajetória &amp;<br><em>experiência</em></h2>
+    <div class="cv-layout">
+      <!--
+    <div class="reveal-left">
+      <div class="cv-download-box">
+        <div class="cv-download-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </div>
+        <strong>Meu Currículo</strong>
+        <p>Clique no botão abaixo para baixar meu currículo completo em PDF.</p>
+        <a href="curriculo.pdf" download class="btn-main">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Baixar Currículo
+        </a>
+      </div>
+    </div>
+-->
+      <div class="reveal-right">
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div>
+            <div class="tl-period">2026 — Presente</div>
+            <div class="tl-title">Desenvolvedor Web Freelancer</div>
+            <div class="tl-desc">Criação de sites, landing pages, lojas virtuais, cartões virtuais e sistemas sob medida
+              para empresas e clientes individuais de múltiplos segmentos.</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div>
+            <div class="tl-period">2026 — Presente</div>
+            <div class="tl-title">Especialista em Cartões Virtuais</div>
+            <div class="tl-desc">Cards digitais interativos com animações, QR Codes e integração com WhatsApp e redes
+              sociais para profissionais e marcas.</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div>
+            <div class="tl-period">2026 — Presente</div>
+            <div class="tl-title">Sistemas de Gestão Financeira</div>
+            <div class="tl-desc">Dashboards e ferramentas de controle financeiro pessoal e empresarial com visualizações
+              em tempo real e relatórios automatizados.</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div>
+            <div class="tl-period">2024 — 2026</div>
+            <div class="tl-title">Graduação em Análise e Desenvolvimento de Sistemas</div>
+            <div class="tl-desc">Capacitação em Python, DJANGO, HTML, CSS, JS, Bootstrap, Tailwind, TypeScript — com
+              foco em boas práticas, responsividade e acessibilidade.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <a class="ft-logo" href="#hero">Mateus Castro Araujo</a>
+  </footer>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox">
+    <button class="lightbox-close">&#x2715;</button>
+    <img src="" alt="">
+  </div>
+
+  <script>
+    if (window.location.hash) history.replaceState(null, null, window.location.pathname);
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    window.scrollTo(0, 0);
+
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => nav.classList.toggle('stuck', scrollY > 60), { passive: true });
+    const burger = document.getElementById('burger'), mob = document.getElementById('mobMenu');
+    burger.addEventListener('click', () => { burger.classList.toggle('open'); mob.classList.toggle('open') });
+    document.querySelectorAll('.ml').forEach(a => a.addEventListener('click', () => { burger.classList.remove('open'); mob.classList.remove('open') }));
+    const ro = new IntersectionObserver(e => { e.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); ro.unobserve(x.target) } }) }, { threshold: .1 });
+    document.querySelectorAll('.reveal,.reveal-left,.reveal-right').forEach(el => ro.observe(el));
+    function runCount(el) { const t = parseInt(el.dataset.target), dur = 1600, s = performance.now(); (function f(now) { const p = Math.min((now - s) / dur, 1), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(e * t) + '+'; if (p < 1) requestAnimationFrame(f) })(s) }
+    const co = new IntersectionObserver(e => { e.forEach(x => { if (x.isIntersecting) { runCount(x.target); co.unobserve(x.target) } }) }, { threshold: .5 });
+    document.querySelectorAll('.counter').forEach(el => co.observe(el));
+    const so = new IntersectionObserver(e => { e.forEach(x => { if (x.isIntersecting) { document.querySelectorAll('.skill-bar-fill').forEach(b => b.style.width = b.dataset.w + '%'); so.unobserve(x.target) } }) }, { threshold: .2 });
+    const sg = document.querySelector('.skills-grid'); if (sg) so.observe(sg);
+
+    // Galleries
+    document.querySelectorAll('[data-gallery]').forEach(gallery => {
+      const track = gallery.querySelector('.gallery-track');
+      const dots = gallery.querySelectorAll('.gallery-dot');
+      let current = 0;
+      const total = dots.length;
+
+      const goTo = (idx) => {
+        current = (idx + total) % total;
+        const imgW = track.querySelector('img').offsetWidth + 16;
+        track.scrollTo({ left: current * imgW, behavior: 'smooth' });
+        dots.forEach((d, i) => d.classList.toggle('active', i === current));
+      };
+
+      gallery.querySelectorAll('.gallery-arrow').forEach(btn => {
+        btn.addEventListener('click', () => goTo(current + parseInt(btn.dataset.dir)));
+      });
+
+      let ticking = false;
+      track.addEventListener('scroll', () => {
+        if (!ticking) {
+          requestAnimationFrame(() => {
+            const imgW = track.querySelector('img').offsetWidth + 16;
+            const idx = Math.round(track.scrollLeft / imgW);
+            if (idx !== current && idx >= 0 && idx < total) {
+              current = idx;
+              dots.forEach((d, i) => d.classList.toggle('active', i === current));
+            }
+            ticking = false;
+          });
+          ticking = true;
+        }
+      }, { passive: true });
+
+      // Lightbox on click
+      track.querySelectorAll('img').forEach(img => {
+        img.addEventListener('click', () => {
+          const lb = document.getElementById('lightbox');
+          lb.querySelector('img').src = img.src;
+          lb.classList.add('open');
+        });
+      });
+    });
+
+    // Lightbox close
+    const lb = document.getElementById('lightbox');
+    lb.querySelector('.lightbox-close').addEventListener('click', () => lb.classList.remove('open'));
+    lb.addEventListener('click', e => { if (e.target === lb) lb.classList.remove('open'); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
+  </script>
+</body>
+
+</html>

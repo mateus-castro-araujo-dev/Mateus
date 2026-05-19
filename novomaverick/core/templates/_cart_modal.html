@@ -1,0 +1,268 @@
+{# ─────────────────────────────────────────────────────────────────────────── #}
+{# _cart_modal.html — Carrinho lateral reutilizável                           #}
+{# Requisitos para quem incluir este partial:                                 #}
+{#   • A variável `username` deve estar no contexto                           #}
+{#   • Um elemento com id="cartBadge" deve existir na navbar da página        #}
+{#   • Uma constante JS  USERNAME  deve estar definida antes deste include    #}
+{#   • Uma constante JS  FREE_SHIP_THRESHOLD  deve estar definida (número)    #}
+{# ─────────────────────────────────────────────────────────────────────────── #}
+
+<!-- CART MODAL -->
+<div class="cart-modal" id="cartModal">
+  <div class="cart-overlay" onclick="closeCart()"></div>
+  <div class="cart-panel">
+    <div class="cart-header">
+      <h3>SEU CARRINHO</h3>
+      <button onclick="closeCart()" class="cart-close">✕</button>
+    </div>
+    <div class="cart-items" id="cartItemsEl">
+      <div class="cart-empty">Carrinho vazio.</div>
+    </div>
+    <div class="cart-footer">
+      <div class="cart-free-ship" id="freeShipMsg"></div>
+      <div class="cart-total">Total<span id="cartTotal">R$ 0,00</span></div>
+      <button class="btn-primary cart-checkout" onclick="goToCheckout()">
+        <span>FINALIZAR COMPRA →</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+/* ── CART MODAL ── */
+.cart-modal{position:fixed;inset:0;z-index:2000;display:none;align-items:flex-end;justify-content:flex-end}
+.cart-modal.open{display:flex}
+.cart-overlay{position:absolute;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(6px)}
+.cart-panel{position:relative;z-index:10;width:420px;max-width:100%;height:100vh;background:var(--dark);border-left:1px solid var(--card-brd);display:flex;flex-direction:column;animation:slideCart .45s cubic-bezier(.23,1,.32,1)}
+@keyframes slideCart{from{transform:translateX(100%);opacity:.5}to{transform:translateX(0);opacity:1}}
+.cart-header{display:flex;justify-content:space-between;align-items:center;padding:28px;border-bottom:1px solid var(--card-brd)}
+.cart-header h3{font-family:var(--font-d);font-size:20px;letter-spacing:3px;color:var(--text)}
+.cart-close{background:none;border:1px solid var(--card-brd);color:var(--muted);width:36px;height:36px;cursor:pointer;font-size:14px;transition:all .3s cubic-bezier(.23,1,.32,1)}
+.cart-close:hover{background:var(--crimson);border-color:var(--crimson);color:#fff;transform:rotate(90deg)}
+.cart-items{flex:1;overflow-y:auto;padding:20px}
+.cart-empty{text-align:center;color:var(--dim);font-family:var(--font-b);font-weight:700;font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-top:60px}
+.cart-item{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--card-brd);align-items:flex-start;animation:fadeSlide .3s ease}
+@keyframes fadeSlide{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+.cart-item-thumb{width:60px;height:60px;background:#0a0a0a;border:1px solid var(--card-brd);flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.cart-item-thumb img{width:100%;height:100%;object-fit:contain}
+.cart-item-info{flex:1;min-width:0}
+.cart-item-name{font-family:var(--font-h);font-weight:500;font-size:16px;color:var(--text);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cart-item-qty-row{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+.cart-item-qty-btn{width:22px;height:22px;background:transparent;border:1px solid var(--card-brd);color:var(--muted);cursor:pointer;font-size:13px;transition:all .2s;display:flex;align-items:center;justify-content:center;line-height:1;padding:0}
+.cart-item-qty-btn:hover{border-color:var(--crimson);color:var(--text)}
+.cart-item-qty-num{font-family:var(--font-b);font-size:13px;color:var(--text);min-width:18px;text-align:center}
+.cart-item-meta{font-family:var(--font-b);font-size:11px;color:var(--dim);letter-spacing:1px}
+.cart-item-price{font-family:var(--font-d);font-size:18px;color:var(--text);white-space:nowrap;flex-shrink:0}
+.cart-item-remove{background:none;border:none;color:var(--dim);cursor:pointer;font-size:14px;transition:color .25s,transform .25s;padding:0 4px;flex-shrink:0}
+.cart-item-remove:hover{color:var(--crimson);transform:scale(1.2)}
+.cart-footer{padding:24px;border-top:1px solid var(--card-brd)}
+.cart-total{font-family:var(--font-b);font-weight:700;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+.cart-total span{font-family:var(--font-d);font-size:32px;color:var(--text);display:block;margin-top:4px}
+.cart-checkout{width:100%;clip-path:none;padding:18px;background:var(--crimson);border:none;color:#fff;font-family:var(--font-b);font-weight:700;font-size:12px;letter-spacing:5px;text-transform:uppercase;cursor:pointer;transition:all .3s;display:flex;align-items:center;justify-content:center}
+.cart-checkout:hover{background:#a50014;box-shadow:0 0 32px rgba(200,0,24,.4);transform:translateY(-2px)}
+.cart-checkout:active{transform:translateY(0)}
+.cart-free-ship{font-family:var(--font-b);font-size:11px;letter-spacing:1px;color:var(--success);text-align:center;margin-bottom:10px;min-height:16px}
+.cart-free-ship-bar-wrap{height:3px;background:var(--card-brd);margin-bottom:14px;overflow:hidden}
+.cart-free-ship-bar{height:100%;background:var(--success);transition:width .5s cubic-bezier(.23,1,.32,1)}
+/* Badge bump animation */
+@keyframes badgeBump{0%{transform:scale(1)}40%{transform:scale(1.5)}70%{transform:scale(.9)}100%{transform:scale(1)}}
+.cart-badge.bump{animation:badgeBump .4s cubic-bezier(.23,1,.32,1)}
+@media(max-width:768px){.cart-panel{width:100%}}
+</style>
+
+<script>
+/* ── CART FUNCTIONS (reutilizável) ── */
+/* Depende de: USERNAME, FREE_SHIP_THRESHOLD (definidos na página) */
+
+let _cartData = { items: [], total: '0', count: 0 };
+
+function _updateBadge(count) {
+  const badge = document.getElementById('cartBadge');
+  if (!badge) return;
+  badge.textContent = count || 0;
+  badge.classList.remove('bump');
+  void badge.offsetWidth;
+  badge.classList.add('bump');
+}
+
+function _updateFreeShipMsg(total) {
+  const msg  = document.getElementById('freeShipMsg');
+  if (!msg) return;
+  const threshold = typeof FREE_SHIP_THRESHOLD !== 'undefined' ? FREE_SHIP_THRESHOLD : 299;
+  const diff = threshold - parseFloat(total || 0);
+  const bar  = document.getElementById('freeShipBar');
+  if (diff <= 0) {
+    msg.textContent = '✦ Frete grátis aplicado!';
+    msg.style.color = 'var(--success)';
+    if (bar) bar.style.width = '100%';
+  } else {
+    msg.textContent = `Faltam R$ ${diff.toFixed(2).replace('.', ',')} para frete grátis`;
+    msg.style.color = 'var(--muted)';
+    if (bar) {
+      const pct = Math.min(100, (parseFloat(total || 0) / threshold) * 100);
+      bar.style.width = pct + '%';
+    }
+  }
+}
+
+function refreshCart() {
+  fetch(`/${USERNAME}/api/cart/`)
+    .then(r => r.json())
+    .then(d => {
+      _cartData = d;
+      _updateBadge(d.count || 0);
+      _renderCartPanel(d);
+    })
+    .catch(() => {});
+}
+
+function _renderCartPanel(d) {
+  const el      = document.getElementById('cartItemsEl');
+  const totalEl = document.getElementById('cartTotal');
+  if (!el) return;
+
+  if (!d.items || d.items.length === 0) {
+    el.innerHTML = '<div class="cart-empty">Carrinho vazio.</div>';
+  } else {
+    el.innerHTML = d.items.map(item => {
+      const qty       = parseInt(item.qty) || 1;
+      const unitPrice = parseFloat(item.price) || 0;
+      const lineTotal = unitPrice * qty;
+      const meta      = [item.size, item.color].filter(Boolean).join(' · ');
+      return `
+      <div class="cart-item" id="ci-${item.sku}-${(item.size||'')}-${(item.color||'')}">
+        <div class="cart-item-thumb">
+          ${item.image
+            ? `<img src="${item.image}" alt="${item.name}" loading="lazy">`
+            : '<div style="font-size:22px;color:var(--dim)">🖼️</div>'}
+        </div>
+        <div class="cart-item-info">
+          <div class="cart-item-name" title="${item.name}">${item.name}</div>
+          <div class="cart-item-qty-row">
+            <button class="cart-item-qty-btn" onclick="updateCartQty('${item.sku}','${item.size||''}','${item.color||''}',${qty - 1})">−</button>
+            <span class="cart-item-qty-num">${qty}</span>
+            <button class="cart-item-qty-btn" onclick="updateCartQty('${item.sku}','${item.size||''}','${item.color||''}',${qty + 1})">+</button>
+          </div>
+          ${meta ? `<div class="cart-item-meta">${meta}</div>` : ''}
+        </div>
+        <span class="cart-item-price">R$ ${lineTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+        <button class="cart-item-remove" onclick="removeFromCart('${item.sku}','${item.size || ''}','${item.color || ''}')" title="Remover">✕</button>
+      </div>`;
+    }).join('');
+  }
+
+  const total = parseFloat(d.total || 0);
+  if (totalEl) totalEl.textContent = `R$ ${total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+  _updateFreeShipMsg(total);
+}
+
+function updateCartQty(sku, size, color, newQty) {
+  if (newQty < 1) {
+    removeFromCart(sku, size, color);
+    return;
+  }
+  const MAX = 10;
+  if (newQty > MAX) newQty = MAX;
+
+  // Encontra o item atual para calcular o delta
+  const currentItem = (_cartData.items || []).find(
+    i => i.sku === sku && (i.size || '') === size && (i.color || '') === color
+  );
+  if (!currentItem) return;
+
+  const delta = newQty - (parseInt(currentItem.qty) || 1);
+  if (delta === 0) return;
+
+  if (delta > 0) {
+    // Adiciona unidades
+    fetch(`/${USERNAME}/api/cart/add/`, {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': _getCsrfToken() },
+      body:    JSON.stringify({ sku, size, color, qty: delta }),
+    })
+    .then(r => r.json())
+    .then(() => refreshCart())
+    .catch(() => {});
+  } else {
+    // Remove unidades — remove o item e re-adiciona com a nova qty
+    fetch(`/${USERNAME}/api/cart/remove/`, {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': _getCsrfToken() },
+      body:    JSON.stringify({ sku, size, color }),
+    })
+    .then(r => r.json())
+    .then(() => {
+      if (newQty <= 0) { refreshCart(); return; }
+      // Re-adiciona com qty certa
+      return fetch(`/${USERNAME}/api/cart/add/`, {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': _getCsrfToken() },
+        body:    JSON.stringify({ sku, size, color, qty: newQty }),
+      });
+    })
+    .then(() => refreshCart())
+    .catch(() => {});
+  }
+}
+
+function removeFromCart(sku, size, color) {
+  fetch(`/${USERNAME}/api/cart/remove/`, {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': _getCsrfToken() },
+    body:    JSON.stringify({ sku, size, color }),
+  })
+  .then(r => r.json())
+  .then(() => refreshCart())
+  .catch(() => {});
+}
+
+function openCart() {
+  document.getElementById('cartModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  refreshCart();
+}
+
+function closeCart() {
+  document.getElementById('cartModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function goToCheckout() {
+  if (!_cartData.count) {
+    _showCartToast('Adicione produtos ao carrinho');
+    return;
+  }
+  window.location.href = `/${USERNAME}/checkout/`;
+}
+
+function _getCsrfToken() {
+  let cv = null;
+  if (document.cookie) {
+    document.cookie.split(';').forEach(c => {
+      c = c.trim();
+      if (c.startsWith('csrftoken=')) cv = decodeURIComponent(c.slice(10));
+    });
+  }
+  return cv;
+}
+
+function _showCartToast(msg) {
+  const t    = document.getElementById('toast');
+  const tMsg = document.getElementById('toastMsg');
+  if (t && tMsg) {
+    tMsg.textContent = msg;
+    t.className = 'toast show';
+    setTimeout(() => { t.className = 'toast'; }, 3400);
+  } else {
+    alert(msg);
+  }
+}
+
+/* Fecha com ESC */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeCart();
+});
+
+/* Inicializa badge ao carregar */
+refreshCart();
+</script>

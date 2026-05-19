@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAVERICK — Redefinir senha</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@400;700&display=swap');
+:root{--crimson:#c80018;--darker:#030303;--card-bg:#0d0d0d;--card-brd:#1a1a1a;--text:#ffffff;--muted:#888894;--success:#00c853;--font-d:'Anton',sans-serif;--font-b:'Barlow Condensed',sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--darker);color:var(--text);font-family:var(--font-b);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px 20px}
+.card{background:var(--card-bg);border:1px solid var(--card-brd);padding:52px 48px;width:100%;max-width:420px}
+.back{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:.75rem;letter-spacing:2px;text-transform:uppercase;text-decoration:none;margin-bottom:36px;transition:color .25s}
+.back:hover{color:var(--text)}
+h1{font-family:var(--font-d);font-size:2.6rem;letter-spacing:2px;line-height:.9;margin-bottom:10px}
+h1 span{color:var(--crimson)}
+.subtitle{color:var(--muted);font-size:.8rem;letter-spacing:2px;text-transform:uppercase;margin-bottom:36px}
+label{display:block;color:var(--crimson);font-weight:700;letter-spacing:2px;font-size:.7rem;text-transform:uppercase;margin-bottom:10px}
+input[type=password]{width:100%;background:#000;border:1px solid #222;padding:18px;color:#fff;font-family:var(--font-b);font-size:1rem;transition:.3s;margin-bottom:20px}
+input[type=password]:focus{outline:none;border-color:var(--crimson);box-shadow:0 0 20px rgba(200,0,24,.15)}
+.btn{width:100%;padding:20px;background:var(--crimson);color:#fff;border:none;font-family:var(--font-b);font-weight:700;text-transform:uppercase;letter-spacing:4px;cursor:pointer;transition:.3s;font-size:1rem}
+.btn:hover{background:#fff;color:var(--crimson);transform:translateY(-2px)}
+.erro-box{background:rgba(200,0,24,.1);border-left:3px solid var(--crimson);padding:12px 16px;font-size:.75rem;letter-spacing:1.5px;text-transform:uppercase;color:#ff6b6b;margin-bottom:20px}
+.center-box{text-align:center;padding:20px 0}
+.big-icon{font-size:52px;margin-bottom:20px}
+.box-title{font-family:var(--font-d);font-size:2rem;letter-spacing:3px;margin-bottom:12px}
+.box-text{color:var(--muted);font-size:.85rem;letter-spacing:1.5px;line-height:1.7;text-transform:uppercase}
+.box-title.ok{color:var(--success)}
+.box-title.err{color:var(--crimson)}
+.link-login{display:inline-block;margin-top:24px;padding:14px 32px;background:var(--crimson);color:#fff;font-family:var(--font-b);font-weight:700;font-size:.8rem;letter-spacing:3px;text-transform:uppercase;text-decoration:none;transition:.3s}
+.link-login:hover{background:#fff;color:var(--crimson)}
+</style>
+</head>
+<body>
+<div class="card">
+
+  {% if invalido %}
+  <div class="center-box">
+    <div class="big-icon">⛔</div>
+    <div class="box-title err">LINK INVÁLIDO</div>
+    <p class="box-text">Este link de redefinição é inválido ou expirou.<br>Solicite um novo link abaixo.</p>
+    <a href="/esqueci-minha-senha/" class="link-login">SOLICITAR NOVO LINK</a>
+  </div>
+
+  {% elif sucesso %}
+  <div class="center-box">
+    <div class="big-icon">✅</div>
+    <div class="box-title ok">SENHA REDEFINIDA</div>
+    <p class="box-text">Sua senha foi atualizada com sucesso.<br>Faça login com a nova senha.</p>
+    <a href="/login/" class="link-login">IR PARA O LOGIN</a>
+  </div>
+
+  {% else %}
+  <a href="/login/" class="back">← Voltar ao login</a>
+  <h1>NOVA<br><span>SENHA</span></h1>
+  <p class="subtitle">// Crie uma senha forte //</p>
+
+  {% if erro %}
+  <div class="erro-box">{{ erro }}</div>
+  {% endif %}
+
+  <form method="POST">
+    {% csrf_token %}
+    <label>Nova senha</label>
+    <input type="password" name="nova_senha" placeholder="MÍNIMO 8 CARACTERES" required autofocus>
+    <label>Confirmar nova senha</label>
+    <input type="password" name="confirmar_senha" placeholder="REPITA A SENHA" required>
+    <button type="submit" class="btn">SALVAR NOVA SENHA</button>
+  </form>
+  {% endif %}
+
+</div>
+</body>
+</html>

@@ -1,0 +1,369 @@
+{% extends 'gestao/base.html' %}
+{% block title %}Vendas — Fernanda Gestão{% endblock %}
+{% block topbar_title %}Vendas{% endblock %}
+{% block extra_css %}
+<style>
+.venda-card {
+  background: var(--white); border-radius: var(--radius);
+  border: 1px solid var(--border); box-shadow: var(--shadow);
+  padding: 14px; margin-bottom: 10px;
+}
+.venda-card-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px; }
+.venda-linha { display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px solid var(--border); font-size:13px; }
+.venda-linha:last-child { border-bottom:none; }
+.venda-label { font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:var(--text3); }
+.pag-btn {
+  flex:1; min-width:60px; padding:10px 4px;
+  border:1.5px solid var(--border); border-radius:12px;
+  background:var(--white); color:var(--text2);
+  font-size:11px; font-weight:700; font-family:inherit;
+  cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px;
+  transition:all .15s;
+}
+.pag-btn i { font-size:18px; }
+.pag-btn:hover, .pag-btn.selected { border-color:var(--primary); background:var(--primary-l); color:var(--primary); }
+.cart-item {
+  background:var(--bg); border-radius:12px; padding:12px 14px;
+  margin-bottom:8px; display:flex; align-items:center; gap:10px;
+  border:1px solid var(--border);
+}
+.add-box { border:1.5px dashed var(--border); border-radius:12px; padding:14px; margin-bottom:12px; background:var(--white); }
+.resumo { background:var(--bg); border-radius:12px; padding:14px 16px; margin-bottom:16px; }
+.resumo-linha { display:flex; justify-content:space-between; align-items:center; padding:4px 0; font-size:13px; }
+.resumo-total { border-top:2px solid var(--border); margin-top:8px; padding-top:10px; display:flex; justify-content:space-between; align-items:center; }
+@media (max-width:640px) { .table-wrap { display:none; } .cards-mobile { display:block; } }
+@media (min-width:641px) { .table-wrap { display:block; } .cards-mobile { display:none; } }
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="d-flex align-center justify-between flex-wrap gap-12 mb-12">
+    <div><h1 class="page-title">Vendas</h1><p class="page-sub">Registre vendas com múltiplos produtos</p></div>
+    <div class="d-flex gap-8 flex-wrap">
+      {% if vendas %}<button class="btn btn-outline-danger btn-sm" onclick="excluirTodas()"><i class="bi bi-trash3-fill"></i> Excluir todas</button>{% endif %}
+      <button class="btn btn-primary" onclick="openModal('modalVenda')" {% if not tem_insumos %}disabled title="Cadastre insumos primeiro"{% endif %}>
+        <i class="bi bi-plus-lg"></i> Nova Venda
+      </button>
+    </div>
+  </div>
+  {% if not tem_insumos %}
+  <div class="alert alert-danger"><i class="bi bi-info-circle-fill"></i> Nenhum insumo cadastrado. <a href="{% url 'insumos' %}" style="color:inherit;font-weight:800">Cadastre insumos</a> primeiro.</div>
+  {% endif %}
+</div>
+
+<!-- Desktop table -->
+<div class="card table-wrap">
+  <div class="card-header">
+    <span>🛍️ Histórico de Vendas</span>
+    <span class="text-xs text-muted" id="vendaCount">{{ vendas|length }} venda(s)</span>
+  </div>
+  <div class="overflow-x">
+    <table class="table" id="tVendas">
+      <thead><tr>
+        <th>#</th><th>Produto</th><th>Qtd</th><th>Preço</th><th>Desconto</th>
+        <th>Total</th><th>Pagamento</th><th>Cliente</th><th>Data/Hora</th><th></th>
+      </tr></thead>
+      <tbody id="tbody">
+        {% for v in vendas %}
+        <tr id="rv-{{ v.id }}">
+          <td class="text-muted text-xs fw-700">{{ forloop.counter }}</td>
+          <td class="fw-700">{{ v.insumo_nome|default:v.insumo.nome }}</td>
+          <td>{{ v.quantidade_vendida }} {{ v.insumo_unidade }}</td>
+          <td>R$ {{ v.preco_venda|floatformat:2 }}</td>
+          <td class="text-red">{% if v.desconto > 0 %}-R$ {{ v.desconto|floatformat:2 }}{% else %}—{% endif %}</td>
+          <td class="text-green fw-700">R$ {{ v.valor_total|floatformat:2 }}</td>
+          <td><span class="badge badge-{{ v.forma_pagamento }}">{{ v.get_forma_pagamento_display }}</span></td>
+          <td class="text-muted">{{ v.cliente_nome|default:"—" }}</td>
+          <td class="text-muted text-xs nowrap">{{ v.data_hora|date:"d/m/Y H:i" }}</td>
+          <td><button class="btn btn-ghost btn-icon btn-sm" onclick="excluirVenda({{ v.id }})"><i class="bi bi-trash3" style="color:var(--danger)"></i></button></td>
+        </tr>
+        {% empty %}
+        <tr id="emptyRow"><td colspan="10"><div class="empty-state"><i class="bi bi-bag"></i><p>Nenhuma venda registrada.</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Mobile cards -->
+<div class="cards-mobile" id="cardsMobile">
+  <div class="d-flex justify-between align-center mb-12">
+    <span class="fw-700">Histórico de Vendas</span>
+    <span class="text-xs text-muted" id="vendaCountM">{{ vendas|length }} venda(s)</span>
+  </div>
+  {% for v in vendas %}
+  <div class="venda-card" id="mc-{{ v.id }}">
+    <div class="venda-card-header">
+      <div>
+        <div class="fw-800" style="font-size:15px">{{ v.insumo_nome|default:v.insumo.nome }}</div>
+        <div class="text-xs text-muted">{{ v.data_hora|date:"d/m/Y H:i" }}</div>
+      </div>
+      <div class="d-flex align-center gap-8">
+        <div class="fw-800 text-green" style="font-size:18px">R$ {{ v.valor_total|floatformat:2 }}</div>
+        <button class="btn btn-ghost btn-icon btn-sm" onclick="excluirVenda({{ v.id }})"><i class="bi bi-trash3" style="color:var(--danger)"></i></button>
+      </div>
+    </div>
+    <div class="venda-linha"><span class="venda-label">Qtd</span><span>{{ v.quantidade_vendida }} × R$ {{ v.preco_venda|floatformat:2 }}</span></div>
+    <div class="venda-linha"><span class="venda-label">Pagamento</span><span class="badge badge-{{ v.forma_pagamento }}">{{ v.get_forma_pagamento_display }}</span></div>
+    {% if v.cliente_nome %}<div class="venda-linha"><span class="venda-label">Cliente</span><span>{{ v.cliente_nome }}</span></div>{% endif %}
+  </div>
+  {% empty %}
+  <div class="empty-state" id="emptyMobile"><i class="bi bi-bag"></i><p>Nenhuma venda registrada.</p></div>
+  {% endfor %}
+</div>
+
+<!-- Modal Nova Venda -->
+<div class="modal-overlay" id="modalVenda">
+  <div class="modal-box" style="max-width:580px">
+    <span class="modal-handle"></span>
+    <button class="modal-close" onclick="closeModal('modalVenda')"><i class="bi bi-x-lg"></i></button>
+    <div class="modal-title">🛒 Nova Venda</div>
+    <div id="alertVenda"></div>
+    <div style="font-size:13px;font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px">Itens da Venda</div>
+    <div id="carrinhoLista"></div>
+    <div class="add-box">
+      <div class="form-group">
+        <label class="form-label">Produto</label>
+        <select id="addInsumo" class="form-control" onchange="onSelectInsumo()">
+          <option value="">Selecione um produto...</option>
+          {% for i in insumos %}
+          <option value="{{ i.id }}" data-preco="{{ i.preco }}" data-custo="{{ i.preco_custo }}" data-qtd="{{ i.quantidade }}" data-unidade="{{ i.unidade }}" data-nome="{{ i.nome }}">
+            {{ i.nome }} — {{ i.quantidade }} {{ i.unidade }} disponíveis
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="row" style="margin:-6px">
+        <div class="col-5" style="padding:6px">
+          <label class="form-label">Quantidade</label>
+          <input type="number" id="addQtd" class="form-control" placeholder="0" step="0.01" min="0.01" oninput="previewItem()" inputmode="decimal">
+        </div>
+        <div class="col-5" style="padding:6px">
+          <label class="form-label">Preço unit. (R$)</label>
+          <input type="number" id="addPreco" class="form-control" placeholder="0,00" step="0.01" min="0" oninput="previewItem()" inputmode="decimal">
+        </div>
+        <div class="col-2" style="padding:6px;display:flex;align-items:flex-end">
+          <button class="btn btn-primary w-100" style="justify-content:center;padding:11px 0;border-radius:12px" onclick="addItem()"><i class="bi bi-plus-lg"></i></button>
+        </div>
+      </div>
+      <div id="itemPreview" style="display:none;margin-top:8px;background:var(--primary-l);border-radius:8px;padding:8px 12px;font-size:13px;color:var(--primary);font-weight:700"></div>
+      <div id="itemInfo" style="display:none;margin-top:6px;font-size:12px;color:var(--text2)"></div>
+    </div>
+    <div class="row mb-12" style="margin:-6px">
+      <div class="col-6" style="padding:6px">
+        <label class="form-label">Desconto (R$)</label>
+        <input type="number" id="desconto" class="form-control" placeholder="0,00" step="0.01" min="0" value="0" oninput="calcTotal()" inputmode="decimal">
+      </div>
+      <div class="col-6" style="padding:6px">
+        <label class="form-label">Cliente</label>
+        <input type="text" id="cliente" class="form-control" placeholder="Nome (opcional)">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Forma de Pagamento</label>
+      <div class="d-flex gap-8" style="flex-wrap:wrap">
+        <button class="pag-btn selected" data-pag="dinheiro" onclick="selPag(this)"><i class="bi bi-cash-coin"></i>Dinheiro</button>
+        <button class="pag-btn" data-pag="pix" onclick="selPag(this)"><i class="bi bi-qr-code"></i>PIX</button>
+        <button class="pag-btn" data-pag="cartao_credito" onclick="selPag(this)"><i class="bi bi-credit-card"></i>Crédito</button>
+        <button class="pag-btn" data-pag="cartao_debito" onclick="selPag(this)"><i class="bi bi-credit-card-2-front"></i>Débito</button>
+        <button class="pag-btn" data-pag="outro" onclick="selPag(this)"><i class="bi bi-three-dots"></i>Outro</button>
+      </div>
+    </div>
+    <div class="resumo" id="resumo" style="display:none">
+      <div class="resumo-linha"><span class="text-muted">Subtotal</span><span class="fw-700" id="rSub">R$ 0,00</span></div>
+      <div class="resumo-linha"><span class="text-red">Desconto</span><span class="text-red fw-700" id="rDesc">—</span></div>
+      <div class="resumo-total"><span class="fw-800" style="font-size:14px">TOTAL</span><span class="fw-800 text-green" style="font-size:24px;font-family:'Plus Jakarta Sans',sans-serif" id="rTotal">R$ 0,00</span></div>
+    </div>
+    <button class="btn btn-primary w-100" style="justify-content:center;height:52px;font-size:16px" onclick="finalizarVenda()" id="btnFinalizar" disabled>
+      <i class="bi bi-bag-check-fill"></i> Finalizar Venda
+    </button>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const CSRF = getCsrf();
+let carrinho = [], pagamento = 'dinheiro', cntVendas = {{ vendas|length }};
+const pagLabels = {dinheiro:'Dinheiro',pix:'PIX',cartao_credito:'Crédito',cartao_debito:'Débito',outro:'Outro'};
+
+function selPag(btn) {
+  document.querySelectorAll('.pag-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected'); pagamento = btn.dataset.pag;
+}
+
+function onSelectInsumo() {
+  const sel = document.getElementById('addInsumo');
+  const opt = sel.options[sel.selectedIndex];
+  if (!sel.value) { document.getElementById('itemInfo').style.display='none'; return; }
+  document.getElementById('addPreco').value = parseFloat(opt.dataset.preco).toFixed(2);
+  const custo = parseFloat(opt.dataset.custo);
+  document.getElementById('itemInfo').innerHTML = `<i class="bi bi-box-seam"></i> Estoque: <strong>${opt.dataset.qtd} ${opt.dataset.unidade}</strong>${custo>0?` &nbsp; Custo: <strong>R$ ${custo.toFixed(2)}</strong>`:''}`;
+  document.getElementById('itemInfo').style.display='block';
+  document.getElementById('addQtd').focus();
+  previewItem();
+}
+
+function previewItem() {
+  const sel = document.getElementById('addInsumo');
+  const qtd = parseFloat(document.getElementById('addQtd').value)||0;
+  const preco = parseFloat(document.getElementById('addPreco').value)||0;
+  const prev = document.getElementById('itemPreview');
+  if (sel.value && qtd > 0 && preco > 0) {
+    prev.innerHTML = `<i class="bi bi-check-circle-fill"></i> ${qtd} un × R$ ${preco.toFixed(2)} = <strong>${fmtBRL(qtd*preco)}</strong>`;
+    prev.style.display = 'block';
+  } else { prev.style.display = 'none'; }
+}
+
+function addItem() {
+  const sel = document.getElementById('addInsumo');
+  const opt = sel.options[sel.selectedIndex];
+  const qtd = parseFloat(document.getElementById('addQtd').value)||0;
+  const preco = parseFloat(document.getElementById('addPreco').value)||0;
+  const alertEl = document.getElementById('alertVenda');
+  if (!sel.value) { alertEl.innerHTML='<div class="alert alert-danger"><i class="bi bi-exclamation-circle-fill"></i> Selecione um produto.</div>'; return; }
+  if (qtd <= 0) { alertEl.innerHTML='<div class="alert alert-danger"><i class="bi bi-exclamation-circle-fill"></i> Informe a quantidade.</div>'; return; }
+  if (preco <= 0) { alertEl.innerHTML='<div class="alert alert-danger"><i class="bi bi-exclamation-circle-fill"></i> Informe o preço.</div>'; return; }
+  const jaNoCarrinho = carrinho.filter(c=>c.id==sel.value).reduce((s,c)=>s+c.qtd,0);
+  const disp = parseFloat(opt.dataset.qtd) - jaNoCarrinho;
+  if (qtd > disp) { alertEl.innerHTML=`<div class="alert alert-danger"><i class="bi bi-exclamation-circle-fill"></i> Estoque insuficiente. Disponível: ${disp} ${opt.dataset.unidade}</div>`; return; }
+  const custo = parseFloat(opt.dataset.custo)||0;
+  if (custo > 0 && preco < custo) alertEl.innerHTML='<div class="alert alert-warning"><i class="bi bi-exclamation-triangle-fill"></i> Preço abaixo do custo — você terá prejuízo!</div>';
+  else alertEl.innerHTML='';
+  carrinho.push({id:sel.value, nome:opt.dataset.nome, qtd, preco, custo, unidade:opt.dataset.unidade, total:qtd*preco});
+  sel.value=''; document.getElementById('addQtd').value=''; document.getElementById('addPreco').value='';
+  document.getElementById('itemPreview').style.display='none'; document.getElementById('itemInfo').style.display='none';
+  renderCarrinho();
+}
+
+function renderCarrinho() {
+  const lista = document.getElementById('carrinhoLista');
+  if (!carrinho.length) {
+    lista.innerHTML='<div style="text-align:center;padding:16px;color:var(--text3);font-size:13px;margin-bottom:12px"><i class="bi bi-cart" style="font-size:28px;display:block;margin-bottom:6px;opacity:.5"></i>Nenhum item adicionado</div>';
+    document.getElementById('resumo').style.display='none';
+    document.getElementById('btnFinalizar').disabled=true; return;
+  }
+  lista.innerHTML = carrinho.map((item,idx)=>`
+    <div class="cart-item">
+      <div style="flex:1;min-width:0">
+        <div class="fw-800" style="font-size:14px">${escapeHTML(item.nome)}</div>
+        <div class="text-xs text-muted">${item.qtd} ${item.unidade} × R$ ${item.preco.toFixed(2)}</div>
+      </div>
+      <div class="fw-700 text-green nowrap" style="font-size:15px">${fmtBRL(item.total)}</div>
+      <button onclick="remItem(${idx})" class="btn btn-ghost btn-icon btn-sm"><i class="bi bi-x-lg" style="color:var(--danger)"></i></button>
+    </div>`).join('');
+  document.getElementById('btnFinalizar').disabled=false;
+  calcTotal();
+}
+
+function remItem(idx) { carrinho.splice(idx,1); renderCarrinho(); }
+
+function calcTotal() {
+  if (!carrinho.length) return;
+  const sub = carrinho.reduce((s,i)=>s+i.total,0);
+  const desc = parseFloat(document.getElementById('desconto').value)||0;
+  const total = Math.max(0, sub-desc);
+  document.getElementById('rSub').textContent = fmtBRL(sub);
+  document.getElementById('rDesc').textContent = desc > 0 ? `-${fmtBRL(desc)}` : '—';
+  document.getElementById('rTotal').textContent = fmtBRL(total);
+  document.getElementById('resumo').style.display='block';
+}
+
+async function finalizarVenda() {
+  if (!carrinho.length) return;
+  const sub = carrinho.reduce((s,i)=>s+i.total,0);
+  const desc = parseFloat(document.getElementById('desconto').value)||0;
+  const alertEl = document.getElementById('alertVenda');
+  if (desc >= sub) { alertEl.innerHTML='<div class="alert alert-danger"><i class="bi bi-exclamation-circle-fill"></i> Desconto maior ou igual ao total.</div>'; return; }
+  const btn = document.getElementById('btnFinalizar');
+  btn.disabled=true; btn.innerHTML='<i class="bi bi-hourglass"></i> Registrando...';
+  const cliente = document.getElementById('cliente').value.trim();
+  const resultados = [];
+  try {
+    for (const item of carrinho) {
+      const descontoItem = sub > 0 ? (item.total/sub)*desc : 0;
+      const r = await fetch('/vendas/cadastrar/', {method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':CSRF},
+        body:JSON.stringify({insumo_id:item.id,quantidade:item.qtd,preco_venda:item.preco,desconto:descontoItem,forma_pagamento:pagamento,cliente})});
+      const d = await r.json();
+      if (!d.success) throw new Error(d.error);
+      resultados.push(d.venda);
+      // Atualiza option do select
+      for (const opt of document.getElementById('addInsumo').options) {
+        if (opt.value == item.id) { opt.dataset.qtd = d.venda.estoque_restante; opt.textContent=`${d.venda.insumo} — ${d.venda.estoque_restante} ${d.venda.unidade} disponíveis`; if(parseFloat(d.venda.estoque_restante)<=0)opt.disabled=true; break; }
+      }
+    }
+    document.getElementById('emptyRow')?.remove(); document.getElementById('emptyMobile')?.remove();
+    for (const v of [...resultados].reverse()) {
+      cntVendas++;
+      document.getElementById('tbody')?.insertAdjacentHTML('afterbegin',`
+        <tr id="rv-${v.id}">
+          <td class="text-muted text-xs fw-700">${cntVendas}</td>
+          <td class="fw-700">${escapeHTML(v.insumo)}</td>
+          <td>${v.quantidade} ${v.unidade}</td>
+          <td>R$ ${parseFloat(v.preco_venda).toFixed(2)}</td>
+          <td class="text-red">${v.desconto>0?'-R$ '+parseFloat(v.desconto).toFixed(2):'—'}</td>
+          <td class="text-green fw-700">R$ ${parseFloat(v.valor_total).toFixed(2)}</td>
+          <td><span class="badge badge-${pagamento}">${pagLabels[pagamento]||pagamento}</span></td>
+          <td class="text-muted">${escapeHTML(v.cliente)||'—'}</td>
+          <td class="text-muted text-xs nowrap">${v.data_hora}</td>
+          <td><button class="btn btn-ghost btn-icon btn-sm" onclick="excluirVenda(${v.id})"><i class="bi bi-trash3" style="color:var(--danger)"></i></button></td>
+        </tr>`);
+      document.getElementById('cardsMobile')?.insertAdjacentHTML('afterbegin',`
+        <div class="venda-card" id="mc-${v.id}">
+          <div class="venda-card-header">
+            <div><div class="fw-800" style="font-size:15px">${escapeHTML(v.insumo)}</div><div class="text-xs text-muted">${v.data_hora}</div></div>
+            <div class="d-flex align-center gap-8">
+              <div class="fw-800 text-green" style="font-size:18px">R$ ${parseFloat(v.valor_total).toFixed(2)}</div>
+              <button class="btn btn-ghost btn-icon btn-sm" onclick="excluirVenda(${v.id})"><i class="bi bi-trash3" style="color:var(--danger)"></i></button>
+            </div>
+          </div>
+          <div class="venda-linha"><span class="venda-label">Qtd</span><span>${v.quantidade} × R$ ${parseFloat(v.preco_venda).toFixed(2)}</span></div>
+          <div class="venda-linha"><span class="venda-label">Pagamento</span><span class="badge badge-${pagamento}">${pagLabels[pagamento]}</span></div>
+          ${v.cliente?`<div class="venda-linha"><span class="venda-label">Cliente</span><span>${escapeHTML(v.cliente)}</span></div>`:''}
+        </div>`);
+    }
+    const totalFinal = Math.max(0, sub-desc);
+    document.getElementById('vendaCount').textContent = `${cntVendas} venda(s)`;
+    document.getElementById('vendaCountM').textContent = `${cntVendas} venda(s)`;
+    carrinho=[]; document.getElementById('desconto').value='0'; document.getElementById('cliente').value='';
+    document.querySelectorAll('.pag-btn').forEach(b=>b.classList.remove('selected'));
+    document.querySelector('.pag-btn[data-pag="dinheiro"]').classList.add('selected');
+    pagamento='dinheiro'; renderCarrinho(); alertEl.innerHTML='';
+    closeModal('modalVenda');
+    showToast(`✅ Venda registrada! ${resultados.length} item(s) — ${fmtBRL(totalFinal)}`);
+  } catch(e) {
+    alertEl.innerHTML=`<div class="alert alert-danger"><i class="bi bi-exclamation-circle-fill"></i> ${e.message||'Erro ao registrar.'}</div>`;
+  }
+  btn.disabled=false; btn.innerHTML='<i class="bi bi-bag-check-fill"></i> Finalizar Venda';
+}
+
+async function excluirVenda(id) {
+  if (!confirm('Remover esta venda? O estoque será devolvido.')) return;
+  const r = await fetch(`/vendas/${id}/excluir/`,{method:'POST',headers:{'X-CSRFToken':CSRF}});
+  const d = await r.json();
+  if (d.success) {
+    document.getElementById(`rv-${id}`)?.remove(); document.getElementById(`mc-${id}`)?.remove();
+    cntVendas = Math.max(0, cntVendas-1);
+    document.getElementById('vendaCount').textContent=`${cntVendas} venda(s)`;
+    document.getElementById('vendaCountM').textContent=`${cntVendas} venda(s)`;
+    showToast('Venda removida. Estoque devolvido.');
+    if (!document.querySelector('[id^="rv-"]')) {
+      document.getElementById('tbody').innerHTML='<tr id="emptyRow"><td colspan="10"><div class="empty-state"><i class="bi bi-bag"></i><p>Nenhuma venda registrada.</p></div></td></tr>';
+    }
+  }
+}
+
+async function excluirTodas() {
+  if (!confirm('⚠️ Remover TODAS as vendas? O estoque será devolvido.')) return;
+  const r = await fetch('/vendas/excluir-todas/',{method:'POST',headers:{'X-CSRFToken':CSRF}});
+  const d = await r.json();
+  if (d.success) {
+    document.getElementById('tbody').innerHTML='<tr id="emptyRow"><td colspan="10"><div class="empty-state"><i class="bi bi-bag"></i><p>Nenhuma venda registrada.</p></div></td></tr>';
+    document.getElementById('cardsMobile').innerHTML='<div class="empty-state" id="emptyMobile"><i class="bi bi-bag"></i><p>Nenhuma venda registrada.</p></div>';
+    cntVendas=0; document.getElementById('vendaCount').textContent='0 venda(s)';
+    showToast(`${d.count} venda(s) removida(s).`, 'error');
+  }
+}
+
+renderCarrinho();
+</script>
+{% endblock %}
